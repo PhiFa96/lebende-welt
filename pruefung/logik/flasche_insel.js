@@ -1,0 +1,8 @@
+// Flaschen in lebende Inseln werfen und 300 Jahre warten
+const fs = require('fs'); globalThis.Song = require('../../song.js'); const Sim = require('../../sim.js'), F = require('../../flasche.js');
+(async () => { const files = ['triole', 'schaukel', 'fuenf', 'sieben', 'klarinette', 'nTolen', 'Cello', 'Gis']; let err = 0; for (const s of process.argv.slice(2).map(Number)) { const w = Sim.begin(s); for (let i = 0; i < 40; i++) Sim.tick(w);
+  const f = files[s % files.length], D = await F.oeffne(fs.readFileSync(__dirname + '/../noten/' + f + '.musicxml'), f), A = F.ausschnitt(D, D.beste), o = F.original(D, { si: D.beste, von: A.von, bis: A.bis }), v = w.v[s % w.v.length], d = F.dorf(o, Sim.k01(v));
+  const r = Sim.fate(w, 'flasche', { v: v.id, f: { n: D.titel, a: D.von, o, v: d.v, t: d.t, r: o.r } }); if (!r) { console.log(s, 'keine Flasche', w.v.length); err++; continue; } const id = w.fl[0].id; if (s < 3) console.log(Sim.plain(r.e.x)); let n = 0, max = 0;
+  for (let i = 0; i < 3600; i++) { Sim.tick(w); if (i % 300 === 0) { const q = Sim.singt(w, id).length; max = Math.max(max, q); } } JSON.parse(JSON.stringify(w)); const fl = w.fl[0], l = w.leg.find(l => l.ty === 'flasche'), c = l && w.cul.find(c => c.l === l.id);
+  console.log(s, f.padEnd(10), 'singen noch', Sim.singt(w, id).map(v => v.n).join(',') || '-', '(max ' + max + ')', '| Fassungen', fl.h.length, [...new Set(fl.h.map(h => h.vn))].length + ' Dörfer', fl.h.map(h => h.w).join(' ').slice(0, 120), '| Legende', l ? l.dg : '-', c ? c.n : '', '| fl KB', (JSON.stringify(w.fl).length / 1024).toFixed(1), 'Welt', (JSON.stringify(w).length / 1024).toFixed(0));
+  if (s < 3 && l) l.ver.forEach(x => console.log('      ', x.y, x.x)); } console.log('Fehler', err); })();

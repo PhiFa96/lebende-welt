@@ -1,0 +1,4 @@
+// Fingerabdruck der Welt: Eine Insel ohne Flaschenpost muss sich genauso entwickeln wie vorher
+const path = require('path'), crypto = require('crypto'); const dir = path.resolve(process.argv[2]), seeds = process.argv.slice(3).map(Number);
+globalThis.Song = require(path.join(dir, 'song.js')); const Sim = require(path.join(dir, 'sim.js'));
+for (const s of seeds) { const w = Sim.begin(s); const h = []; for (let j = 0; j < 260 * 12; j++) { Sim.tick(w); if (j % 700 === 350) { const k = ['sturm', 'strandgut', 'fremder', 'ernte', 'finsternis'][Math.floor(j / 700) % 5]; Sim.fate(w, k, k === 'strandgut' ? { o: Sim.THINGS[s % Sim.THINGS.length] } : {}); } if (j % 1040 === 1039) h.push(crypto.createHash('sha1').update(JSON.stringify(w)).digest('hex').slice(0, 10)); } console.log(s, h.join(' '), Object.keys(w.p).length); }

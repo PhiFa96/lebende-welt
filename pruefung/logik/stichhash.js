@@ -1,0 +1,4 @@
+// Alte Lieder müssen genauso gestochen werden wie vorher
+const path = require('path'), crypto = require('crypto'), dir = path.resolve(process.argv[2]); globalThis.Song = require(path.join(dir, 'song.js')); const Sc = require(path.join(dir, 'score.js')); const h = crypto.createHash('sha1'); let n = 0;
+for (let s = 1; s < 60; s++) for (const k of [0, 1]) { let mu = Song.first(k, s, 1); const o = Song.first(1 - k, s + 5, 1), K = Object.keys(Song.DO), R = Song.rng(s); for (let j = 0; j < 14; j++) { Song.change(mu, K[Math.floor(R() * K.length)], s * 50 + j, j * 5, { n: 'Alma', s: 'f', o: 'X', a: 'A', b: 'B', from: o }); if (j === 7) mu = Song.inherit(mu, ['eng', 'streit', 'traum'][s % 3], s, 44, { n: 'Alma', s: 'f', o: 'X' }); } for (const v of mu.h) for (const w of [320, 420]) { h.update(Sc.engrave(mu, v, w).html); n++; } }
+console.log(n, h.digest('hex'));
