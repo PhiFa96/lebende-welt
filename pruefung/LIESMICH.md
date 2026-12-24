@@ -32,6 +32,9 @@ Eine Insel, auf die von außen nichts einwirkt, muss sich nach jedem Umbau genau
 | `node pruefung/logik/flasche_leser.js DATEI …` | was aus einer Notendatei wird |
 | `node pruefung/logik/flasche_insel.js SEED …` | Flaschenpost über 300 Jahre |
 | `node pruefung/logik/besuch.js SEED JAHRE NAME` | was von einem Landgang in den Legenden bleibt |
+| `node pruefung/logik/meer.js SEED JAHRE` | das Meer im Zeitraffer: Inseln, Routen, Schiffe, Fracht, Größe des Spielstands |
+| `node pruefung/logik/uebersee.js ANZAHL` | Lieder, die von Volk zu Volk wandern |
+| `node pruefung/logik/nachholen.js SEED` | wie lange 300 Jahre Abwesenheit mit Meer dauern |
 
 ## Im Browser
 

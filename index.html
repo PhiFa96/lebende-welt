@@ -14,9 +14,14 @@
     <canvas id="c" tabindex="0" aria-label="3D-Ansicht der Insel. Pfeiltasten verschieben, Plus und Minus zoomen."></canvas>
     <div id="labels"></div>
     <p id="bubble" hidden></p>
+    <section id="karte" aria-label="Seekarte" hidden>
+      <canvas id="mC" tabindex="0" role="application" aria-label="Seekarte. Die Pfeiltasten wählen das nächste Feld, Plus und Minus zoomen, die Eingabetaste setzt Segel."></canvas>
+      <div class="mt"><h2>Das Ungefähre Meer</h2><p>Nach bestem Wissen gezeichnet. Fehler sind Absicht.</p></div>
+      <button id="mzu">Karte schließen</button>
+    </section>
     <div id="caption" role="status" hidden></div>
     <div id="cam"><button id="zin" aria-label="Näher heran">+</button><button id="zout" aria-label="Weiter weg">−</button><button id="zall" aria-label="Ganze Insel zeigen"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg></button><button id="ton" aria-pressed="false" aria-label="Musik einschalten"><svg viewBox="0 0 24 24"><path d="M4 9.500v5h3.500L12 18.500v-13L7.500 9.500z" fill="currentColor"/><path class="an" d="M15.500 9a4.200 4.200 0 0 1 0 6M18 6.500a8 8 0 0 1 0 11"/><path class="aus" d="M16 9.500l5 5M21 9.500l-5 5"/></svg></button><button id="nacht" aria-label="Nacht werden lassen"><svg viewBox="0 0 24 24"><path class="mond" d="M19.500 14.500A8 8 0 1 1 9.500 4.500a6.500 6.500 0 0 0 10 10z"/><g class="sonne"><circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.600 5.600L7 7M17 17l1.400 1.400M18.400 5.600L17 7M7 17l-1.400 1.400"/></g></svg></button></div>
-    <div id="dock"><div class="az"><p id="aim"></p><button id="landen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 15h18l-3 5H6zM12 15V3l6 8h-6"/></svg>An Land gehen</button></div><div id="powers"></div></div>
+    <div id="dock"><div class="az"><p id="aim"></p><button id="seek"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6.500L9 4l6 2.500L21 4v13.500L15 20l-6-2.500L3 20zM9 4v13.500M15 6.500V20"/></svg>Seekarte</button><button id="landen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 15h18l-3 5H6zM12 15V3l6 8h-6"/></svg><span>An Land<i> gehen</i></span></button></div><div id="powers"></div></div>
     <section id="land" aria-label="An Land" hidden>
       <div id="lf" tabindex="0" role="group" aria-label="Blick über die Insel. W A S D oder Pfeiltasten laufen, E spricht an oder sieht nach."></div>
       <div id="lo" aria-hidden="true"></div>
@@ -37,6 +42,7 @@
         <div id="rO"></div>
       </div>
     </section>
+    <div id="nebel" role="status" hidden><h2 id="nT"></h2><p id="nX"></p></div>
     <div id="kv" aria-hidden="true"><i></i><i></i></div>
     <div id="kk" role="status" hidden></div>
     <div id="kt" hidden></div>
@@ -84,9 +90,9 @@
   <div id="dreams" class="opts"></div>
   <button class="no" data-close>Schlafen lassen</button></dialog>
 
-<dialog id="dLand"><h2>An Land gehen</h2><p>Zusehen ändert nichts. Wer aussteigt, kommt in der Geschichte vor: Die Leute merken sich deinen Besuch und erzählen ihn weiter, mit jeder Generation ein wenig falscher.</p>
+<dialog id="dLand"><h2 id="landT">An Land gehen</h2><p id="landX">Zusehen ändert nichts. Wer aussteigt, kommt in der Geschichte vor: Die Leute merken sich deinen Besuch und erzählen ihn weiter, mit jeder Generation ein wenig falscher.</p>
   <form id="landF"><label for="landN">Unter welchem Namen gehst du an Land?</label><input id="landN" maxlength="18" autocomplete="off" placeholder="Niemand"><button class="go">Ins Boot steigen</button></form>
-  <button class="no" data-close>Oben bleiben</button></dialog>
+  <button class="no" data-close>Hierbleiben</button></dialog>
 
 <dialog id="dNew"><h2>Neue Insel</h2><p>Die jetzige Insel versinkt für immer, samt allen Bewohnern und Legenden.</p>
   <form id="newF"><label for="newN">Name der neuen Insel</label><input id="newN" maxlength="18" autocomplete="off" placeholder="leer lassen für Zufall"><button class="go">Alte Insel versenken</button></form>
@@ -102,6 +108,7 @@
 <script src="flasche.js"></script>
 <script src="satz.js"></script>
 <script src="sim.js"></script>
+<script src="meer.js"></script>
 <script src="sinfonie.js"></script>
 <script src="saetze.js"></script>
 <script src="partitur.js"></script>
@@ -117,6 +124,8 @@
 <script src="post.js"></script>
 <script src="rede.js"></script>
 <script src="landgang.js"></script>
+<script src="lager.js"></script>
+<script src="karte.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

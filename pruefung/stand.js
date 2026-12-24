@@ -10,7 +10,7 @@ const srv = http.createServer((q, r) => { const f = path.join(D, decodeURICompon
   const b = await chromium.launch({ args: ['--use-gl=swiftshader', '--enable-webgl', '--ignore-gpu-blocklist'] }), drei = da('THREE_JS', 'three/build/three.min.js'), vero = da('VEROVIO_JS', 'verovio/dist/verovio-toolkit-wasm.js');
   const mk = async (o, c = {}) => {
     const x = await b.newContext(o), p = await x.newPage(); p.fehler = [];
-    p.on('console', m => { if (['error', 'warning'].includes(m.type()) && !/GPU stall|swiftshader|WebGL/i.test(m.text())) { p.fehler.push(m.text()); console.log(m.type(), m.text().slice(0, 400)); } }); p.on('pageerror', e => { p.fehler.push(e.message); console.log('PAGEERR', e.stack.slice(0, 700)); });
+    p.on('console', m => { if (['error', 'warning'].includes(m.type()) && !/GPU stall|swiftshader|WebGL/i.test(m.text())) { p.fehler.push(m.text()); console.log(m.type(), m.text().slice(0, 400)); } }); p.on('pageerror', e => { if (!p.fehler.includes(e.message)) console.log('PAGEERR', e.stack.slice(0, 700)); p.fehler.push(e.message); });
     if (drei) await x.route('**/three.min.js', r => r.fulfill({ path: drei, contentType: 'text/javascript' }));
     if (c.ohneNoten) await x.route('**/verovio-toolkit-wasm.js', r => r.abort()); else if (vero) await x.route('**/verovio-toolkit-wasm.js', r => r.fulfill({ path: vero, contentType: 'text/javascript', headers: { 'access-control-allow-origin': '*' } }));
     await x.route('**/css2?**', async r => { try { await r.continue(); } catch { r.abort(); } }); return p;

@@ -208,7 +208,7 @@ function createView(canvas, calm) {
       [M.pine, M.trunk, M.rock, M.shroom].forEach(m => m.end());
     }
     for (const k of FIX) M[k].start(); mons.forEach(m => m.start()); glows = []; const FH = ST ? [ST.haus, ST.dach, ST.fenster, ST.platz] : []; FH.forEach(m => m.start());
-    const dn = {}; w.dead.forEach(d => dn[d.v] = (dn[d.v] || 0) + 1);
+    const dn = {}; w.dead.forEach(d => { if (!d.weg) dn[d.v] = (dn[d.v] || 0) + 1; });
     for (const v of w.v) {
       const sl = Sim.slots(w, v), col = C(VC[v.c]); let s = spots[v.id];
       if (!s) {

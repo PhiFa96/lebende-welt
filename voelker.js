@@ -10,6 +10,7 @@ const Voelker = (() => {
   // Wohnen auf einem Vulkan und zahlen ihm Miete. Einer beginnt den Satz, ein anderer beendet ihn
   V[2] = {
     volk: 'Kesselleute', einer: 'jemand von den Kesselleuten', kurz: 'Sie wohnen auf einem Vulkan und zahlen ihm pünktlich Miete. Jeden Satz sprechen zwei: Einer fängt an, der andere hört auf.',
+    ohr: 'Fünf Töne reichen ihnen. Entweder sind alle Schritte gleich groß, 240 Cent, oder es sind fünf von sieben gleichen Schritten zu je 171. Ein Klavier trifft davon nur den Grundton. Zwei Spieler teilen sich eine Melodie: Einer schlägt auf den Schlag, der andere dazwischen. Und jeder Kessel hat einen Zwilling, der knapp danebenliegt, deshalb schwebt alles ein wenig.',
     insel: W('Untermiete Brodelholm Überkoch Schmauch Zischau Hohldampf Glutnest Schlotfeld Pfeifenkopf Nachglut'),
     nm: W('Zinnbert Kupferich Messmer Gießwin Eisenhart Gluthelm Hammerich Nietmar Bronzwin Tiegel Ofenbert Siedrich Hitzbert Dampfmar Schlackwin Rußwart Funkbert Lavrenz Brodelin Heißmut Lötmar Kesselrich Aschwin Blechfried Schürwart Zunderich'),
     nf: W('Zinnia Gießela Ofelia Feuerike Patina Legiera Blechtilde Glutrun Aschgard Funkhild Lavina Brodela Bronzilde Nietrud Siedburg Dampfrun Ambossa Schürhild Hitzgard Kesseline Glimmrun Esse Erzebet Kupfrun Schmelzine Heißlinde'),
@@ -49,6 +50,7 @@ const Voelker = (() => {
   // Leben im Eis, sind unfassbar höflich und fürchten den Wolf. Der Wolf ist eine Quinte
   V[3] = {
     volk: 'Fröstlinge', einer: 'jemand von den Fröstlingen', kurz: 'Sie leben im Eis, siezen ihre Kinder und kochen im Sommer warme Worte ein. Alles hier ist rein gestimmt, bis auf eine Stelle. Dort wohnt der Wolf.',
+    ohr: 'Hier ist mitteltönig gestimmt. Die großen Terzen sind vollkommen rein, dafür sind alle Quinten ein wenig zu eng. Was dabei übrig bleibt, sammelt sich in einer einzigen Quinte, von Gis nach Es, 738 Cent weit. Sie heult, deshalb heißt sie Wolf. In der Trauer zieht das Lied nach f-Moll. Dort wohnt er.',
     insel: W('Klirrholm Zapfenruh Dreihemden Spätwinter Bibberau Stillfrost Nordnordnord Raureifen Handschuh Kaltenbleib'),
     nm: W('Frostwin Eisbert Kaltmar Schneewin Reifried Winterich Firnbert Gletschmar Zapfried Klirrwin Hagelbert Frierdrich Eiswald Harschwin Fröstemund Nordwin Bibberich Starrmut Flockmar Schauerbert Zitterbart Kufenhard Kühlhelm Schlittmar Raureich Tauwin'),
     nf: W('Eisabeth Eisolde Frostine Schneehild Reifgard Winterlinde Firnhild Klirrgard Zapfine Kristalla Kaltrun Frierdegund Bibberta Zitterose Hagelgund Harschild Nordrun Tauine Schneegunde Wintraud Schauerose Kühlwina Raurike Flockhild Kaltharina Polara'),
@@ -88,6 +90,7 @@ const Voelker = (() => {
   // Ewiger Nebel. Sie kennen einander nur an der Stimme und halten sich alle für sehr schön
   V[4] = {
     volk: 'Nebler', einer: 'jemand von den Neblern', kurz: 'Hier hebt sich der Nebel nie. Die Leute kennen einander nur an der Stimme und halten sich alle für ausgesprochen schön.',
+    ohr: 'Gestimmt wird in reinen Quinten, eine auf der anderen, wie im Mittelalter. Dafür sind die Terzen hart und wollen weg. Unter allem liegt ein langer Ton, damit man sich nicht verläuft. Singen mehrere, geht die zweite Stimme eine Quinte tiefer mit, und am Ende der Zeile antwortet jemand aus dem Nebel.',
     insel: W('Irgendwo Vermutlich Hörweite Grauzone Ungefährda Verschwommen Dunstkreis Nochnichtda Milchmeer Werda'),
     nm: W('Nebelung Dunstan Echobert Hallmar Rufus Trübert Graubert Klangmar Hornfried Lautwin Wolkwin Murmelin Fernand Schallmar Halbert Tröthelm Diesbert Tutwin Ungefried Waberich Tastmar Raunold Schwadrich Feuchtwin Hauchbert Nuschel'),
     nf: W('Echolotte Nebula Schleierine Hallgard Raunhild Grauline Wolkrun Trübhild Rufina Dunstine Lauthild Silhouetta Stimmgard Horntraud Klanghild Fernanda Schemrun Murmelgunde Tastilde Halbrun Hauchlinde Verschwinda Tutgard Diesine Schwadine Feuchtlinde'),
@@ -127,6 +130,7 @@ const Voelker = (() => {
   // Alles in dreien, gezählt wird bis dreizehn. Die Oktave halten sie für eine Einbildung
   V[5] = {
     volk: 'Dreizehner', einer: 'jemand von den Dreizehnern', kurz: 'Sie wohnen in Dreiecken, zählen bis dreizehn und sagen alles dreimal. Gerade Zahlen gelten als unhöflich, und an die Oktave glauben sie nicht.',
+    ohr: 'Eine Oktave gibt es hier nicht, sie gilt als Gerücht. Die Leiter teilt die Duodezime, das Verhältnis 3 : 1, in dreizehn gleiche Schritte zu 146 Cent. Auf dem Festland heißt das Bohlen-Pierce-Skala. Die Dreiklänge bestehen aus den Teiltönen 3, 5 und 7, ein Takt hat dreizehn Achtel, und das Lied singt man im Kanon zu dritt.',
     insel: W('Ungerade Dreizehneck Spitzfind Restbetrag Kehrwert Primholm Dreimaldrei Quersumme Unbekannt Kantholz'),
     nm: W('Trimar Dreibert Ternus Ungerold Dreihart Winkelbert Winkelried Deltamar Kantwin Keilhard Eckbert Spitzmar Tertius Trippold Rhombert Primbert Scheitelmar Lotmar Restwin Bruchbert Zirkelin Grundolf Quotrich Drittmar Schenkbert Kubus'),
     nf: W('Trine Bruchhild Hypotenuse Tertia Dreilinde Ungerta Winkelgard Delta Kantrun Eckburga Spitzlinde Keilrun Prisma Trigonella Zirkeline Rhombine Primina Quotrun Summa Dreigund Ternella Parabella Restlinde Radia Drehild Trillhild'),
@@ -166,6 +170,7 @@ const Voelker = (() => {
   // Wohnen auf Dünen, die wandern. Jedes Haus hat zwei Türen, jede Frage zwei Antworten
   V[6] = {
     volk: 'Unentschiedene', einer: 'jemand von den Unentschiedenen', kurz: 'Ihre Dünen wandern, ihre Häuser gehen mit. Jede Tür gibt es zweimal, jede Antwort auch. Ihre Lieder sind weder Dur noch Moll.',
+    ohr: 'Die Terz liegt genau zwischen Dur und Moll, bei 350 Cent, an manchen Tagen etwas daneben. Sexte und Septime konnten sich auch nicht entscheiden. Zwei Stimmen singen dasselbe, aber nie gleichzeitig. Und oft kommt nach dem Schluss noch ein zweiter, zur Auswahl.',
     insel: W('Jenachdem Einerseits Wanderdün Weißnicht Sowohlalsauch Halbundhalb Kommdraufan Morgendoch Treibsand Malsehn'),
     nm: W('Jeinrich Hinrich Herwin Abwart Obwald Zaudermar Wankelmut Schwankbert Zögerich Oderich Eventuard Beidemar Ungewin Wehmar Treibmar Zwischenbert Halbwin Umkehrich Wiegbert Dünold Sandor Schwebert Vielleon Könnrad Tendenz Weilhard'),
     nf: W('Jeinette Sowiesophie Obwohline Zaudrun Schwankhild Sandra Odette Eventuela Beidegard Dünja Wandrun Zögerinde Umkehrine Herlinde Hinlinde Ungewine Abwarta Treibhild Schwebine Wiegunde Sanddorna Vielleika Halbine Zwischa Tendenzia Dochtraud'),
@@ -205,6 +210,7 @@ const Voelker = (() => {
   // Alles gleichmäßig, alles gespiegelt, jeder kommt genau einmal dran. Ihre Namen lesen sich vorwärts wie rückwärts
   V[7] = {
     volk: 'Gerechte', einer: 'jemand von den Gerechten', kurz: 'Jeder kommt genau einmal dran, jeder Ton, jedes Wort, jedes Stück Zucker. Ihre Namen kann man vorwärts und rückwärts lesen, damit sich keine Seite beschwert.',
+    ohr: 'Zwölf Töne, jeder kommt genau einmal dran. Dann folgt die Umkehrung und danach alles noch einmal von hinten, damit sich keine Seite beschwert. Sogar das Tempo ist gespiegelt: Am Anfang wird das Lied so schneller, wie es am Ende langsamer wird.',
     insel: W('Neben Stets Nebelleben Oho Rar Aha Nun Ehe Netten Elle'),
     nm: W('Otto Odo Onno Okko Obbo Ommo Ebbe Eppe Ede Natan Bob Reinier Savas Nosson Asa Siggis Utu Enne Immi Olo'),
     nf: W('Anna Hannah Ada Ava Eve Elle Emme Aviva Aziza Ana Aya Ama Viv Lil Nan Arora Anina Alila Izzi Amma'),

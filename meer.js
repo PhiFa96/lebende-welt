@@ -2,7 +2,7 @@
 // Das Meer hat keinen Rand. Was in einer Zelle liegt, folgt allein aus dem Startwert der Heimat; gespeichert wird nur, was jemand gesehen oder gehört hat.
 // Uhr ist die Heimat (m.t = ihr Monat). Jede andere Insel geht um d Monate vor oder nach. Wer schläft, holt nach, sobald man hinfährt.
 // Meer    = { ver, seed, r Zufall, t, nid, n eigene Fahrten, k Inseln, w Routen, s Schiffe, h im Hafen, log }
-// Insel k = { n Name, a Volk, s 0 Gerücht 1 gesehen, d Vorsprung in Monaten, sd Startwert, tv letzter Besuch, lt gerechnet bis, x Auszug } oder { s: 1, leer: 1 } für Wasser, auf dem man war
+// Insel k = { n Name, a Volk, s 0 Gerücht 1 gesehen, d Vorsprung in Monaten, sd Startwert, tv letzter Besuch, lt gerechnet bis, p Leute, v Dörfer, at gespeichert um, x Auszug } oder { s: 1, leer: 1 } für Wasser, auf dem man war
 // Route w = { a, b, f Stimmung -100…100, st '' bund stille krieg, st0, n Fahrten, t1 erste Fahrt }
 // Schiff  = { i, a woher, b wohin, t0, t1, n Name, c Fracht { k: ware lied flasche sage leute brauch husten zoff kunde gerede erste krieg … } }
 const Meer = ((S, Song, V) => {
@@ -83,7 +83,7 @@ const Meer = ((S, Song, V) => {
   const jetzt = () => typeof performance !== 'undefined' ? performance.now() : Date.now();
   // Rechnet eine Insel bis zur Gegenwart weiter, höchstens ms Millisekunden lang. true: Sie ist im Heute angekommen
   function nachholen(m, id, w, ms = 1e9) {
-    const k = m.k[id], ziel = m.t + k.d, ende = jetzt() + ms; while (w.t < ziel) { S.tick(w); anlegen(m, id, w); if (!(w.t & 3) && jetzt() > ende) break; } k.lt = w.t - k.d; return w.t >= ziel;
+    const k = m.k[id]; if (w.t > m.t + k.d) k.d = w.t - m.t; const ziel = m.t + k.d, ende = jetzt() + ms; while (w.t < ziel) { S.tick(w); anlegen(m, id, w); if (!(w.t & 3) && jetzt() > ende) break; } k.lt = w.t - k.d; return w.t >= ziel;
   }
   function entdecke(m, id, w) { // man ist da. Gibt zurück, ob zum ersten Mal
     const k = m.k[id], erst = !k.s; k.s = 1; k.tv = m.t; k.lt = m.t; m.n++; if (id === HEIM) return false;
@@ -107,7 +107,7 @@ const Meer = ((S, Song, V) => {
     return JSON.parse(JSON.stringify({ t: w.t, n: le.length, v: D.filter(v => !v.mu.fl).slice(0, 3).map(lied), f, l: w.leg.filter(l => !l.fl && l.ty !== 'besuch').sort((a, b) => b.pow - a.pow).slice(0, 3).map(l => ({ ty: l.ty, s: l.s, dg: l.dg, tr: l.truth, y: year(l.t), ...(l.a ? { a: l.a } : {}) })), c: w.v.flatMap(v => v.cu.map(c => c.x)).slice(-4), g: g ? { y: year(g.t), x: plain(g.x) } : null,
       p: le.filter(p => !p.k && !p.pa && !fest.has(p.id) && age(w, p) > 18 && age(w, p) < 45).slice(0, 40).filter((p, i, a) => i % Math.ceil(a.length / 3) === 0).map(p => ({ id: p.id, n: p.n, f: p.f, s: p.s, al: w.t - p.b, tr: p.tr, a: p.a || 0, ...(p.ep ? { ep: p.ep } : {}) })) }));
   }
-  function schlafe(m, id, w) { const k = m.k[id]; k.lt = w.t - k.d; if (Object.values(m.w).some(r => r.a === id || r.b === id)) k.x = auszug(w); }
+  function schlafe(m, id, w) { const k = m.k[id]; k.lt = w.t - k.d; k.p = living(w).length; k.v = w.v.map(v => [v.n, Math.round(v.x), Math.round(v.z)]); if (Object.values(m.w).some(r => r.a === id || r.b === id)) k.x = auszug(w); }
   // Jemand geht an Bord. Zu Hause bleibt ein Name im Buch und ein Teller zu viel
   function fort(w, p, wohin, schiff) {
     delete w.p[p.id]; const v = S.vill(w, p.v); w.dead.push({ id: p.id, n: p.n, f: p.f, s: p.s, b: p.b, d: w.t, v: p.v, vn: v ? v.n : '', c: `fuhr mit der ${mit(schiff)} nach ${wohin}`, weg: wohin, tr: p.tr, ep: p.ep, j: p.j, mo: p.mo, fa: p.fa, m: p.m.slice(-3) }); if (w.dead.length > 260) w.dead.splice(0, 40);
