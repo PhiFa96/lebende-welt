@@ -41,7 +41,7 @@ const createNah = ({ T, scene, Many, Glow, merge, box, cone, cyl, ico, lam, C, v
     const setz = (m, lx, ly, lz, sc = 1, sy = sc, col = null, rx = 0, rz = 0) => m.put(x + (c * lx + d * lz) * s, ly, z + (c * lz - d * lx) * s, a, s * sc, s * sy, col, rx, rz);
     // Beine und Arme. geht: Phase des Schritts
     const g = geht === null ? 0 : Math.sin(geht * .5), r = f.bob || 0; for (const e of [-1, 1]) setz(M.fuss, e * .1, y - .005 * s + Math.max(0, g * e) * .05 * s, g * e * .13);
-    if (weit > 15) return; const zeug = alter < 14 ? '' : ZEUG[k][p.j] || '', trag = !!zeug && !f.licht, rede = redet > .05 ? Math.sin(t * 4.3 + p.id) * .4 : 0, jubel = singt ? Math.sin(t * 2.1 + p.id) * .25 : 0;
+    if (weit > 15) return; const zeug = alter < 14 ? '' : f.zeug ?? (ZEUG[k][p.j] || ''), trag = !!zeug && !f.licht, rede = redet > .05 ? Math.sin(t * 4.3 + p.id) * .4 : 0, jubel = singt ? Math.sin(t * 2.1 + p.id) * .25 : 0;
     for (const e of [-1, 1]) { const rx = e > 0 && (trag || f.licht) ? -.72 : singt ? -.9 + jubel * e : redet > .05 ? -.62 + rede * e : -g * e * .75, rz = e * (singt ? .5 : .2) + r, ox = e * .165; setz(M.arm, ox, y + .74 * s, 0, 1, 1, cl, rx, rz); setz(M.hand, ox, y + .74 * s, 0, 1, 1, haut, rx, rz); }
     if (trag) setz(M[zeug], .27, y, .2);
     if (!k) { setz(M.kragen, 0, y + .775 * s, 0, 1, 1, KRAGEN[Math.floor(h2 * 5)], r); if (alter > 14 && (p.s === 'f' ? h2 > .35 : [5, 7, 12, 13].includes(p.j))) setz(M.schuerze, 0, y + .36 * s, 0, 1, 1, p.j === 7 ? BLAU : SCHURZ, r); } else setz(M.kapuze, 0, y + 1.0 * s, 0, 1, 1, f.kapuze);
@@ -54,7 +54,7 @@ const createNah = ({ T, scene, Many, Glow, merge, box, cone, cyl, ico, lam, C, v
     const vor = bart ? .247 : .216, offen = Math.max(redet, singt ? .35 + Math.abs(Math.sin(t * 3.1 + p.id * .3)) * .5 : 0); if (offen > .06) setz(M.mund, 0, kopf - .098 * s, vor, .8 + offen * .12, .6 + offen * 2.4); else setz(heiter ? M.froh : wut || bang ? M.truebe : M.mund, 0, kopf - .098 * s, vor, heiter || wut || bang ? 1 : .8, heiter || wut || bang ? 1 : .32);
     // Haare
     if (bart) { setz(M.bart, 0, kopf, 0, 1, 1, f.haar); setz(M.schnauz, 0, kopf - .062 * s, .24, 1, 1, f.haar); }
-    if (!k) { if (p.s === 'f') setz(alter < 15 || h > .72 ? M.zopf : h > .36 || alter > 58 ? M.dutt : M.lang, 0, kopf + .03 * s, 0, 1, 1, f.haar); if (!f.king && alter > 15 && h2 < .34) setz(M.hut, 0, y + 1.17 * s, -.035, 1, 1, h2 < .17 ? STROH : FILZ, -.16); }
+    if (!k) { if (p.s === 'f') setz(alter < 15 || h > .72 ? M.zopf : h > .36 || alter > 58 ? M.dutt : M.lang, 0, kopf + .03 * s, 0, 1, 1, f.haar); if (!f.king && alter > 15 && h2 < .34 && !(p.a > 1)) setz(M.hut, 0, y + 1.17 * s, -.035, 1, 1, h2 < .17 ? STROH : FILZ, -.16); }
   }
 
   // --- Boden rund um die Füße. Nur neu gesetzt, wenn man ein Stück gegangen ist ---
@@ -80,7 +80,7 @@ const createNah = ({ T, scene, Many, Glow, merge, box, cone, cyl, ico, lam, C, v
     start() { for (const m of alle) if (!FEST.has(m)) m.start(); },
     end(w, dt, t, u) {
       if (u.lit > .35 && u.storm < 1) wurm.forEach((q, i) => { const a = q.a + (u.calm ? 0 : t * (.05 + i % 5 * .013) * (i % 2 ? 1 : -1)), bx = Math.floor(u.x / 6) * 6 + Math.cos(a) * q.r, bz = Math.floor(u.z / 6) * 6 + Math.sin(a) * q.r, y = u.H(bx, bz); if (y > .4) glimm.put(bx, y + q.h + (u.calm ? 0 : Math.sin(t * .8 + i) * .14), bz, MINT, u.lit * Math.max(0, .25 + .75 * Math.sin(t * 1.3 + i * 1.9))); }); glimm.end();
-      if (u.storm < 1) { let n = 0; for (const q of u.tueren) { if (q.lk || n > 24 || Sim.hash(q.q.x * 10 | 0, q.q.z * 10 | 0, 6) > .6 || Math.hypot(q.q.x - u.x, q.q.z - u.z) > 26) continue; n++; const c = Math.cos(q.a), d = Math.sin(q.a), cx = q.q.x + (-.45 * c - .5 * d) * q.k, cz = q.q.z + (.45 * d - .5 * c) * q.k, cy = u.H(q.q.x, q.q.z) + 2.16 * q.k; for (let i = 0; i < 6; i++) { const e = ((u.calm ? 0 : t * .11) + i / 6 + q.q.x) % 1; rauch.put(cx + e * e * .9 + Math.sin(e * 7 + i) * .05, cy + e * 1.9, cz + e * .3, tmp.copy(GRAU).multiplyScalar(1 - u.lit * .72).lerp(u.himmel, e * e * .9)); } } } rauch.end(); licht.position.set(u.x, u.y + .3, u.z); licht.intensity = (.42 + u.lit * .75) * u.auf;
+      if (u.storm < 1) { let n = 0; for (const q of u.tueren) { if (q.lk || n > 24 || Sim.hash(q.q.x * 10 | 0, q.q.z * 10 | 0, 6) > .6 || Math.hypot(q.q.x - u.x, q.q.z - u.z) > 26) continue; n++; const c = Math.cos(q.a), d = Math.sin(q.a), [sx, sy, sz] = q.s || [-.45, 2.16, -.5], cx = q.q.x + (sx * c + sz * d) * q.k, cz = q.q.z + (-sx * d + sz * c) * q.k, cy = u.H(q.q.x, q.q.z) + sy * q.k; for (let i = 0; i < 6; i++) { const e = ((u.calm ? 0 : t * .11) + i / 6 + q.q.x) % 1; rauch.put(cx + e * e * .9 + Math.sin(e * 7 + i) * .05, cy + e * 1.9, cz + e * .3, tmp.copy(GRAU).multiplyScalar(1 - u.lit * .72).lerp(u.himmel, e * e * .9)); } } } rauch.end(); licht.position.set(u.x, u.y + .3, u.z); licht.intensity = (.42 + u.lit * .75) * u.auf;
       for (const m of alle) if (!FEST.has(m)) m.end(); boden(u);
     }
   };

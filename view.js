@@ -10,7 +10,7 @@ function createView(canvas, calm) {
   sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048); Object.assign(sun.shadow.camera, { left: -50, right: 50, top: 46, bottom: -46, near: 10, far: 220 }); sun.shadow.bias = -.0006; sun.shadow.normalBias = .06;
   scene.add(hemi, sun, sun.target);
 
-  const VC = ['#d92b3a', '#f2b632', '#2f6fb0', '#e9e4d4', '#e07a3f', '#7a4b94', '#2f9e8f', '#4a63b8', '#2a9d94', '#b0559a', '#7f8fb3']; // die letzten vier gehören den Schummerlingen
+  const VC = createView.COLORS;
   const lam = (o = {}) => new T.MeshLambertMaterial({ flatShading: true, ...o });
 
   // --- kleine Baukastenhilfe: Teile mit Farbe zu einer Geometrie verschmelzen ---
@@ -78,6 +78,8 @@ function createView(canvas, calm) {
     merge([[box(.7, 3.2, .8), stone, -1.3, 1.4, 0], [box(.7, 3.2, .8), stone, 1.3, 1.4, 0], [box(3.7, .7, .95), '#a29b8d', 0, 3.3, 0, 0, 0, .04]]),
     merge([[box(1.8, .3, 1.8), '#8a5a3c', 0, 1.8, 0], [box(1.8, 2.8, .28), '#8a5a3c', 0, 3.1, -.78], ...[[-.75, .75], [.75, .75], [-.75, -.75], [.75, -.75]].map(q => [box(.26, 2, .26), '#6f452d', q[0], .85, q[1]])])
   ].map(g => new Many(g, vc, 5));
+  // Ferne Inseln: ST ist der Stil des Volks, dessen Insel gerade zu sehen ist, zu Hause null
+  const FR = createFremd({ T, scene, Many, merge, box, cone, cyl, ico, lam, C, vc, glowMat }), FEUER = C('#ff8a3c'), HUTF = { 2: [C('#c98a4a'), .6], 4: [C('#f2c531'), .7] }; let ST = null, mal = [], vulk = null;
 
   // --- Lichtschein: weiche Punkte, die sich mit der Nacht addieren ---
   const haloTex = (() => { const c = document.createElement('canvas'); c.width = c.height = 64; const g = c.getContext('2d'), r = g.createRadialGradient(32, 32, 0, 32, 32, 32); r.addColorStop(0, 'rgba(255,255,255,.85)'); r.addColorStop(.22, 'rgba(255,255,255,.34)'); r.addColorStop(.55, 'rgba(255,255,255,.09)'); r.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = r; g.fillRect(0, 0, 64, 64); return new T.CanvasTexture(c); })();
@@ -120,16 +122,18 @@ function createView(canvas, calm) {
   // --- Gelände ---
   let land = null, W = null, H = () => 0, terr = null, spots = {}, folk = new Map(), dirty = '', deco = null, hills = '', arr = 0, known = false; // arr: so lange kommen noch Leute durch die Tür
   let luft = -1; const linse = u => { // u: 0 im Himmel, 1 am Boden
-    if (Math.abs(u - luft) < .004) return; luft = u; const m = (a, b) => a + (b - a) * u, q = m(50, 17); small.m.material.size = m(2.6, 1.15); big.m.material.size = m(9, 5.5); scene.fog.near = m(95, 26); scene.fog.far = m(330, 210); Object.assign(sun.shadow.camera, { left: -q, right: q, top: m(46, 17), bottom: -m(46, 17) }); sun.shadow.camera.updateProjectionMatrix(); };
+    if (Math.abs(u - luft) < .004) return; luft = u; const m = (a, b) => a + (b - a) * u, q = m(50, 17); small.m.material.size = m(2.6, 1.15); big.m.material.size = m(9, 5.5); const nb = ST ? m(ST.nebel, ST.zuFuss) : 1; scene.fog.near = m(95, 26) * nb; scene.fog.far = m(330, 210) * nb; Object.assign(sun.shadow.camera, { left: -q, right: q, top: m(46, 17), bottom: -m(46, 17) }); sun.shadow.camera.updateProjectionMatrix(); };
   let fuss = null, nah = null, zellen = new Map(), tueren = []; const KLEIN = .62; // fuss: Jemand läuft über die Insel. Dann sind die Leute so klein, dass sie durch ihre Türen passen
   const NX = 150, NZ = 132, SX = 112, SZ = 98;
   function buildLand(w) {
-    W = w; H = (x, z) => Sim.height(w.seed, x, z); if (land) { scene.remove(land); land.geometry.dispose(); }
+    W = w; Sim.use(w); ST = w.a > 1 ? FR.stil(w.a) : null; FR.raeum(ST); Object.assign(PC, ST ? ST.pal : HEIM); sea.material.color.copy(ST ? ST.pal.meer : MEER); bed.material.color.copy(ST ? ST.pal.grund : GRUND); M.rock.m.material.color.copy(ST ? ST.pal.rock : FELS); M.base.m.material.color.copy(ST ? ST.sockel : BASIS); luft = -1; linse(fuss ? fuss.auf ?? 1 : 0); vulk = null; mal = [];
+    H = (x, z) => Sim.height(w.seed, x, z); if (land) { scene.remove(land); land.geometry.dispose(); }
     const g = new T.PlaneGeometry(SX, SZ, NX, NZ).rotateX(-1.5708), p = g.attributes.position, n = p.count; terr = { h: new Float32Array(n), s: new Float32Array(n), r: new Float32Array(n) };
     for (let i = 0; i < n; i++) { const x = p.getX(i), z = p.getZ(i), h = Math.max(-1.74, H(x, z)); p.setY(i, h); terr.h[i] = h; terr.s[i] = Sim.slope(w.seed, x, z); terr.r[i] = Sim.hash(Math.round(x * 9), Math.round(z * 9), 5); }
     g.setAttribute('color', new T.BufferAttribute(new Float32Array(n * 3), 3)); g.computeVertexNormals();
     land = new T.Mesh(g, lam({ vertexColors: true })); land.receiveShadow = true; land.castShadow = true; scene.add(land);
-    folk = new Map(); spots = {}; dirty = ''; deco = null; hills = ''; paintAt = -9; arr = 0; known = !!w.vk; ajar = 0;
+    folk = new Map(); spots = {}; dirty = ''; deco = null; hills = ''; paintAt = -9; arr = 0; known = !!w.vk; ajar = 0; gate.visible = wreck.visible = !ST;
+    if (ST) { fremdesLand(w); g.computeVertexNormals(); cur.x = tgt.x = w.v[0] ? w.v[0].x * .35 : 0; cur.z = tgt.z = w.v[0] ? w.v[0].z * .35 : 0; return; }
     G = Sim.gate(w); const c = Math.cos(G.a), d = Math.sin(G.a); G.fx = G.x + c * .55; G.fz = G.z + d * .55; gate.rotation.y = Math.PI / 2 - G.a;
     const rows = [0, 1, 2].map(i => { const r = .95 + i * .8, b = 1.65 + i * .3, x = G.fx + c * r, z = G.fz + d * r; let y = -9; for (let j = -4; j <= 4; j++) for (const e of [-.4, .4]) y = Math.max(y, H(x + c * e - d * j / 4 * b, z + d * e + c * j / 4 * b)); return { x, z, b: b * 2, y: y + .07 }; }); // Stufen: immer über dem Gelände, nach innen ansteigend
     for (let i = 1; i >= 0; i--) rows[i].y = Math.max(rows[i].y, rows[i + 1].y + .17); G.y = rows[0].y + .15; gate.position.set(G.fx, G.y, G.fz); G.rows = rows; M.step.start(); rows.forEach(q => M.step.put(q.x, q.y, q.z)); M.step.end();
@@ -140,24 +144,50 @@ function createView(canvas, calm) {
     wreck.position.set(w.wreck.x + Math.cos(w.wreck.a) * 2.4, .1, w.wreck.z + Math.sin(w.wreck.a) * 2.4); wreck.rotation.set(.1, 1.2 - w.wreck.a, .28);
     cur.x = tgt.x = w.v[0] ? w.v[0].x * .35 : 0; cur.z = tgt.z = w.v[0] ? w.v[0].z * .35 : 0;
   }
-  const PC = { sand: C('#ecd49a'), wet: C('#c9ae7c'), bed: C('#23828a'), spring: C('#9cc25a'), summer: C('#7fa84a'), autumn: C('#c99a45'), rock: C('#8c867c'), rock2: C('#6f6a66'), snow: C('#ccd9e3') };
+  // Ferne Inseln haben keine Tür und kein Wrack, dafür ein Wahrzeichen und manchmal einen Vulkan
+  function fremdesLand(w) {
+    G = { x: 9e3, z: 9e3, fx: 9e3, fz: 9e3, a: 0, y: 0, rows: [] }; M.step.start(); M.step.end(); const P = Sim.peak(w.seed), frei = (x, z, d) => w.sites.every(q => Math.hypot(q.x - x, q.z - z) > d), m = ST.mal;
+    if (w.a === 2) { let y = 99; for (let i = 0; i < 40; i++) { const a = i * 2.4, r = Math.sqrt(i) * .5; y = Math.min(y, H(P.x + Math.cos(a) * r, P.z + Math.sin(a) * r)); } vulk = { x: P.x, z: P.z, y: Math.max(.6, y) + .75 }; terr.g = terr.h.map((h, i) => { const p = land.geometry.attributes.position, d = Math.hypot(p.getX(i) - P.x, p.getZ(i) - P.z); return Math.max(0, Math.min(1, (6.6 - d) / 3)); }); }
+    if (!m) return; const put = (x, z, y = 0) => mal.push({ x, z, a: y, y: H(x, z) });
+    if (m.wo === 'strand') { const q = w.wreck; let b = [q.x, q.z]; for (let i = 0; i < 30; i++) { const a = q.a + (i % 2 ? 1 : -1) * Math.ceil(i / 2) * .09, r = Math.hypot(q.x, q.z), x = Math.cos(Math.atan2(q.z, q.x) + (a - q.a)) * r, z = Math.sin(Math.atan2(q.z, q.x) + (a - q.a)) * r; if (frei(x, z, 7) && H(x, z) > .15 && H(x, z) < 1.4) { b = [x, z]; break; } } put(b[0], b[1], Math.atan2(b[0], b[1])); }
+    else if (m.wo === 'gipfel') put(P.x, P.z, 1); else { const wo = []; for (let i = 0; i < 400; i++) { const a = i * 2.4, r = m.wo === 'paar' ? 0 : Math.sqrt(i) * .8, z = m.wo === 'paar' ? (i % 2 ? 1 : -1) * i * .1 : Math.sin(a) * r, x = m.wo === 'paar' ? 3.1 : Math.cos(a) * r, h = H(x, z); if (h > .7 && h < 3.4 && Sim.slope(w.seed, x, z) < .4 && frei(x, z, 5.5)) { wo.push([x, z]); break; } } if (wo[0]) { const [x, z] = wo[0]; put(x, z, m.wo === 'paar' ? 0 : .5); if (m.wo === 'paar') put(-x, z, 0); } }
+    ST.mal.m.start(); mal.forEach(q => ST.mal.m.put(q.x, q.y - .05, q.z, q.a)); ST.mal.m.end(); if (ST.eis) { ST.eis.start(); mal.forEach(q => ST.eis.put(q.x, q.y - .05, q.z, q.a)); ST.eis.end(); }
+  }
+  const MEER = C('#1d8a90'), GRUND = C('#1f7178'), FELS = C('#8f8a80'), BASIS = C('#5d586b'), GLUT = C('#c9481c');
+  const PC = { sand: C('#ecd49a'), wet: C('#c9ae7c'), bed: C('#23828a'), spring: C('#9cc25a'), summer: C('#7fa84a'), autumn: C('#c99a45'), rock: C('#8c867c'), rock2: C('#6f6a66'), snow: C('#ccd9e3') }, HEIM = { ...PC };
   let paintAt = -9; const tmp = new T.Color(), grass = new T.Color(), zeit = { gras: grass, win: 0, blueht: 0, neu: 0 };
   const bump = (x, c, w) => { let d = Math.abs(x - c); d = Math.min(d, 12 - d); return Math.max(0, 1 - d / w); };
   function paint(mo) { // mo: Monat mit Nachkommastellen, 0 = Januar
-    const win = Math.min(1, bump(mo, .4, 2.3) * 1.8), aut = Math.min(1, bump(mo, 9.6, 2.4) * 1.6), spr = bump(mo, 4, 3);
+    const win = Math.max(ST ? ST.winter : 0, Math.min(1, bump(mo, .4, 2.3) * 1.8)), hoch = ST ? ST.hoch : 8.4, aut = Math.min(1, bump(mo, 9.6, 2.4) * 1.6), spr = bump(mo, 4, 3);
     grass.copy(PC.summer).lerp(PC.spring, spr).lerp(PC.autumn, aut * .85); zeit.win = win; zeit.blueht = Math.max(spr, bump(mo, 6.2, 2.6) * .8); zeit.neu++;
     const a = land.geometry.attributes.color.array, { h, s, r } = terr;
     for (let i = 0; i < h.length; i++) {
       const y = h[i];
       if (y < -.25) tmp.copy(PC.wet).lerp(PC.bed, Math.min(1, -y * .9)); else if (y < .42 + r[i] * .2) tmp.copy(y < .05 ? PC.wet : PC.sand);
-      else { tmp.copy(grass).multiplyScalar(.9 + r[i] * .2); const k = Math.min(1, Math.max(0, (s[i] - .62) * 3 + (y - 6) * .25)); tmp.lerp(r[i] > .5 ? PC.rock : PC.rock2, k); const sn = Math.max(win * (r[i] * .5 + .62), y > 8.4 ? (y - 8.4) * .5 : 0); tmp.lerp(PC.snow, Math.min(1, sn)); }
+      else { tmp.copy(grass).multiplyScalar(.9 + r[i] * .2); const k = Math.min(1, Math.max(0, (s[i] - .62) * 3 + (y - 6) * .25)); tmp.lerp(r[i] > .5 ? PC.rock : PC.rock2, k); const sn = Math.max(win * (r[i] * .5 + .62), y > hoch ? (y - hoch) * .5 : 0); tmp.lerp(PC.snow, Math.min(1, sn)); if (vulk) tmp.lerp(GLUT, terr.g[i] * .8); }
       a[i * 3] = tmp.r; a[i * 3 + 1] = tmp.g; a[i * 3 + 2] = tmp.b;
     }
     land.geometry.attributes.color.needsUpdate = true;
     const lc = C('#6f9f45').lerp(C('#f0a3b4'), Math.min(1, bump(mo, 3.4, 1.4) * 1.3)).lerp(C('#d9772f'), aut).lerp(C('#dfe7ea'), win), fk = C('#7d6796').lerp(C('#c3cfe0'), win * .7), fc = C('#7fae3c').lerp(C('#e9c14a'), Math.min(1, bump(mo, 7.3, 2) * 1.5)).lerp(C('#7a5a3e'), Math.min(1, bump(mo, 11, 4) * 1.3));
-    if (deco) { M.leaf.start(); deco.round.forEach(t => M.leaf.put(t.x, t.y + (fuss ? .2 * t.s : 0), t.z, t.a, t.s, t.s, tmp.copy(lc).multiplyScalar(.85 + t.c * .3))); M.leaf.end(); M.field.start(); for (const v of W.v) (spots[v.id]?.fields || []).forEach(f => M.field.put(f.x, f.y + .1, f.z, f.a, 1, .3 + bump(mo, v.k ? 11 : 7, 4) * (v.k ? .8 : 1.5), v.k ? fk : fc)); M.field.end(); }
+    const ff = ST ? ST.feld[0].clone().lerp(ST.feld[1], Math.min(1, bump(mo, 7.3, 2) * 1.5)).lerp(ST.feld[2], Math.min(1, bump(mo, 11, 4) * 1.3)) : fc;
+    if (deco) { M.leaf.start(); if (!ST) deco.round.forEach(t => M.leaf.put(t.x, t.y + (fuss ? .2 * t.s : 0), t.z, t.a, t.s, t.s, tmp.copy(lc).multiplyScalar(.85 + t.c * .3))); M.leaf.end(); M.field.start(); for (const v of W.v) (spots[v.id]?.fields || []).forEach(f => M.field.put(f.x, f.y + .1, f.z, f.a, 1, .3 + bump(mo, v.k ? 11 : 7, 4) * (v.k ? .8 : 1.5), v.k ? fk : ff)); M.field.end(); }
   }
 
+  // Wald auf fernen Inseln: andere Bäume, andere Dichte. Bei den Gerechten steht jeder Baum zweimal
+  const DICHT = { 2: .5, 3: .62, 4: .55, 5: .7, 6: .4, 7: .6 };
+  function fremderWald(w, hart, near, free) {
+    const [A, B] = ST.baum, S = ST.strauch, k = DICHT[w.a], hebt = fuss ? .34 : 0, zwei = w.a === 7; A.start(); B.start(); S.start(); const nahMal = (x, z) => mal.some(q => Math.hypot(q.x - x, q.z - z) < 3.4) || vulk && Math.hypot(vulk.x - x, vulk.z - z) < 8.5;
+    for (let i = 0; i < (zwei ? 2600 : 5200); i++) {
+      const u = Sim.hash(i, 5, w.seed), q = Sim.hash(i, 6, w.seed), x0 = (Sim.hash(i, 3, w.seed) - .5) * 96, z = (Sim.hash(i, 4, w.seed) - .5) * 84;
+      for (const sx of zwei ? [1, -1] : [1]) {
+        const x = zwei ? Math.abs(x0) * sx : x0, y = H(x, z), a = sx < 0 ? -q * 6 : q * 6; if (y < .75 || nahMal(x, z) || !free(x, z)) continue; const sl = Sim.slope(w.seed, x, z), wood = Sim.hash(Math.floor(Math.abs(x0) / 7), Math.floor(z / 7), w.seed + 3);
+        if (sl > .9 || y > (w.a === 3 ? 6 : 7.5)) { if (u < .06) { M.rock.put(x, y, z, a, .3 + q * .9, .3 + u * 8); hart(x, z, .1 + (.3 + q * .9) * .72); } continue; }
+        if (near(x, z, 9.5)) { if (u < .006 && !near(x, z, 3)) { B.put(x, y - .1 + hebt * .7, z, a, .75); hart(x, z, .16); } continue; }
+        if (u < .014) { const e = .6 + q * .8; S.put(x, y, z, a, e); hart(x, z, .34 * e); } else if (wood > .5 ? u < .42 * k : u < .05 * k) { const e = .7 + q * .55; if (y > 3 || q > .5) { A.put(x, y - .1 + hebt * e, z, a, e); hart(x, z, .17 * e); } else { B.put(x, y - .1 + hebt * e, z, a, e); hart(x, z, .17 * e); } }
+      }
+    }
+    A.end(); B.end(); S.end();
+  }
   const FIX = ['wall', 'roof', 'win', 'boat', 'grave', 'fire', 'shrine', 'plinth', 'lframe', 'lglass', 'lroof', 'ltip', 'well', 'pool', 'glim', 'stall', 'base']; let glows = [];
   // --- Dörfer und Landschaft neu setzen, sobald sich etwas geändert hat ---
   function layout(w) {
@@ -166,7 +196,7 @@ function createView(canvas, calm) {
     const up = w.v.filter(v => v.k), mk = w.vk && w.vk.mk, hs = up.map(v => v.id).join() + (mk ? 'm' + mk.x : ''); if (hs !== hills) { hills = hs; deco = null; spots = {}; } // am Berg wird gebaut: Wald und Felder machen Platz
     const lots = up.flatMap(v => [{ x: v.x, z: v.z, r: 3 }, ...Sim.slots(w, v).slice(0, Math.max(14, v.h + 4)).map(q => ({ x: q.x, z: q.z, r: 1.75 }))]).concat([{ x: G.x, z: G.z, r: 3.6 }, { x: G.x + Math.cos(G.a) * 4, z: G.z + Math.sin(G.a) * 4, r: 2.6 }], mk ? [{ x: mk.x, z: mk.z, r: 3.6 }] : []), free = (x, z, e = 0) => lots.every(q => Math.hypot(q.x - x, q.z - z) > q.r + e);
     if (!deco) {
-      deco = { round: [], hart: [] }; const hart = (x, z, r) => deco.hart.push({ x, z, r }); M.pine.start(); M.trunk.start(); M.rock.start(); M.shroom.start();
+      deco = { round: [], hart: [] }; const hart = (x, z, r) => deco.hart.push({ x, z, r }); M.pine.start(); M.trunk.start(); M.rock.start(); M.shroom.start(); if (ST) fremderWald(w, hart, near, free); else
       for (let i = 0; i < 5200; i++) {
         const x = (Sim.hash(i, 3, w.seed) - .5) * 96, z = (Sim.hash(i, 4, w.seed) - .5) * 84, y = H(x, z), u = Sim.hash(i, 5, w.seed), q = Sim.hash(i, 6, w.seed); if (y < .75) continue;
         const sl = Sim.slope(w.seed, x, z), wood = Sim.hash(Math.floor(x / 7), Math.floor(z / 7), w.seed + 3); if (!free(x, z)) continue;
@@ -177,7 +207,7 @@ function createView(canvas, calm) {
       }
       [M.pine, M.trunk, M.rock, M.shroom].forEach(m => m.end());
     }
-    for (const k of FIX) M[k].start(); mons.forEach(m => m.start()); glows = [];
+    for (const k of FIX) M[k].start(); mons.forEach(m => m.start()); glows = []; const FH = ST ? [ST.haus, ST.dach, ST.fenster, ST.platz] : []; FH.forEach(m => m.start());
     const dn = {}; w.dead.forEach(d => dn[d.v] = (dn[d.v] || 0) + 1);
     for (const v of w.v) {
       const sl = Sim.slots(w, v), col = C(VC[v.c]); let s = spots[v.id];
@@ -192,15 +222,16 @@ function createView(canvas, calm) {
       s.own = [[], []]; for (let i = 0; i < Math.min(v.h, sl.length); i++) {
         const q = sl[i], y = H(q.x, q.z) - .02, a = -q.a + 1.57, k = .82 + Sim.hash(i, v.id, 9) * .28, lk = v.k ? Sim.hash(i, v.id, 31) * 10 >= (v.mix || 0) : Sim.hash(i, v.id, 31) * 10 < (v.mix || 0); s.own[lk ? 1 : 0].push(q);
         if (lk) { const u = k * .92, lo = Math.min(y, H(q.x + .8, q.z), H(q.x - .8, q.z), H(q.x, q.z + .8), H(q.x, q.z - .8)) - y; M.lframe.put(q.x, y, q.z, a, u); M.lglass.put(q.x, y, q.z, a, u); const sy = .9 + Sim.hash(i, v.id, 6) * .35; M.ltip.put(q.x, y + u * 1.515 * (sy - 1), q.z, a, u); M.lroof.put(q.x, y + u * 1.47 * (1 - sy), q.z, a, u, u * sy, tmp.copy(col).multiplyScalar(.8 + Sim.hash(i, v.id, 4) * .3)); if (lo < -.12) M.base.put(q.x, y + .02, q.z, a, u, -lo + .35); glows.push({ x: q.x, y: y + .85 * u, z: q.z, k: 1 }); continue; }
+        if (ST) { const lo = Math.min(H(q.x + .8, q.z), H(q.x - .8, q.z), H(q.x, q.z + .8), H(q.x, q.z - .8)) - y; ST.haus.put(q.x, y, q.z, a, k); ST.dach.put(q.x, y, q.z, a, k, k, tmp.copy(col).multiplyScalar(.82 + Sim.hash(w.a === 7 ? 1 : i, v.id, 4) * .3)); ST.fenster.put(q.x, y, q.z, a, k); if (lo < -.12 && w.a !== 4) M.base.put(q.x, y + .03, q.z, a, k, -lo + .35); continue; }
         M.wall.put(q.x, y, q.z, a, k); M.roof.put(q.x, y + k, q.z, a, k, k, tmp.copy(col).multiplyScalar(.82 + Sim.hash(i, v.id, 4) * .3)); M.win.put(q.x, y, q.z, a, k); }
-      if (v.k) { M.well.put(v.x, s.y, v.z, v.id); M.pool.put(v.x, s.y, v.z); glows.push({ x: v.x, y: s.y + .7, z: v.z, k: .9 }); for (let i = 0, n = 0; i < 60 && n < 13; i++) { const a = i * 2.4 + v.id, r = 2.4 + i * .16, x = v.x + Math.cos(a) * r, z = v.z + Math.sin(a) * r; if (H(x, z) > .5 && sl.every(q => Math.hypot(q.x - x, q.z - z) > 1.25)) { M.glim.put(x, H(x, z) - .03, z, a, .4 + Sim.hash(i, v.id, 12) * .75); n++; } } } else M.fire.put(v.x, s.y, v.z);
+      if (v.k) { M.well.put(v.x, s.y, v.z, v.id); M.pool.put(v.x, s.y, v.z); glows.push({ x: v.x, y: s.y + .7, z: v.z, k: .9 }); for (let i = 0, n = 0; i < 60 && n < 13; i++) { const a = i * 2.4 + v.id, r = 2.4 + i * .16, x = v.x + Math.cos(a) * r, z = v.z + Math.sin(a) * r; if (H(x, z) > .5 && sl.every(q => Math.hypot(q.x - x, q.z - z) > 1.25)) { M.glim.put(x, H(x, z) - .03, z, a, .4 + Sim.hash(i, v.id, 12) * .75); n++; } } } else if (ST) { ST.platz.put(v.x, s.y, v.z, w.a === 7 ? 0 : v.id * 1.3); if (ST.feuer) M.fire.put(v.x, s.y, v.z); if (ST.licht) glows.push({ x: v.x, y: s.y + ST.licht, z: v.z, k: 0, w: .55 }); } else M.fire.put(v.x, s.y, v.z);
       if (!v.k) s.boats.forEach(b => { if (H(b.x, b.z) < -.2) M.boat.put(b.x, .05, b.z, b.a, .9); });
       if (s.gy) for (let i = 0; i < Math.min(28, dn[v.id] || 0); i++) { const x = s.gy.x + (i % 7) * .62 - 1.9, z = s.gy.z + Math.floor(i / 7) * .8 - 1.2; M.grave.put(x, H(x, z), z, (Sim.hash(i, 2, v.id) - .5) * .5, 1, 1, null, 0, (Sim.hash(i, 3, v.id) - .5) * .25); }
       if (v.cult) { const q = sl[sl.length - 1] || v; s.shrine = { x: q.x, z: q.z, y: H(q.x, q.z) }; M.shrine.put(q.x, s.shrine.y, q.z); } else s.shrine = null;
     }
     if (w.vk && w.vk.mk && !w.vk.war) { const m = w.vk.mk, col = i => tmp.copy(VCL[((i % 2 ? Sim.vill(w, m.b) : Sim.vill(w, m.a)) || { c: 7 }).c]).lerp(C('#ffffff'), .25); for (let i = 0; i < 4; i++) { const a = i * 1.57 + .5, x = m.x + Math.cos(a) * 1.9, z = m.z + Math.sin(a) * 1.9; if (H(x, z) > .2) M.stall.put(x, H(x, z), z, -a - 1.57, .95, .95, col(i)); } }
     w.th.forEach(t => t.fl || M.plinth.put(t.x, H(t.x, t.z) + .15, t.z)); w.mon.forEach(m => mons[m.k].put(m.x, H(m.x, m.z), m.z, m.y));
-    for (const k of FIX) M[k].end(); mons.forEach(m => m.end());
+    for (const k of FIX) M[k].end(); mons.forEach(m => m.end()); FH.forEach(m => m.end());
     if (mk) glows.push({ x: mk.x, y: H(mk.x, mk.z) + 2.3, z: mk.z, k: 3 }); if (fuss) hinder(w);
   }
 
@@ -225,16 +256,16 @@ function createView(canvas, calm) {
     if (fx + fy < 1) return A + (D - A) * fx + (B - A) * fy; const E = h(i + 1, j + 1); return E + (B - E) * (1 - fx) + (D - E) * (1 - fy); };
   const ZK = 3; function hinder(w) { // Raster aus Kreisen und gedrehten Kästen
     zellen = new Map(); tueren = []; const add = o => { const r = (o.r || Math.hypot(o.hx, o.hz)) + .6; for (let i = Math.floor((o.x - r) / ZK); i <= Math.floor((o.x + r) / ZK); i++) for (let j = Math.floor((o.z - r) / ZK); j <= Math.floor((o.z + r) / ZK); j++) { const k = i * 1000 + j; zellen.has(k) ? zellen.get(k).push(o) : zellen.set(k, [o]); } }, rund = (x, z, r) => add({ x, z, r });
-    deco.hart.forEach(add); const c = Math.cos(G.a), d = Math.sin(G.a); for (const b of [-2.5, -1.62, -.8, 0, .8, 1.62, 2.5]) rund(G.fx - c * .12 - d * b, G.fz - d * .12 + c * b, .52);
+    deco.hart.forEach(add); const c = Math.cos(G.a), d = Math.sin(G.a); if (vulk) rund(vulk.x, vulk.z, 3.8); if (ST) mal.forEach(q => { if (w.a === 6) [-.72, .72].forEach(b => rund(q.x + Math.cos(q.a) * b, q.z - Math.sin(q.a) * b, .16)); else rund(q.x, q.z, ST.mal.r); }); else for (const b of [-2.5, -1.62, -.8, 0, .8, 1.62, 2.5]) rund(G.fx - c * .12 - d * b, G.fz - d * .12 + c * b, .52);
     for (const v of w.v) {
       const sl = Sim.slots(w, v), s = spots[v.id]; if (!s) continue;
-      for (let i = 0; i < Math.min(v.h, sl.length); i++) { const q = sl[i], a = -q.a + 1.57, k = .82 + Sim.hash(i, v.id, 9) * .28, lk = s.own[1].includes(q), t = lk ? [0, .84 * k * .92] : [.3 * k, 1.05 * k], o = lk ? { x: q.x, z: q.z, r: 1.02 * k * .92, haus: 1 } : { x: q.x, z: q.z, a, hx: .82 * k, hz: 1.02 * k, haus: 1 }; add(o); tueren.push({ x: q.x + t[0] * Math.cos(a) + t[1] * Math.sin(a), z: q.z - t[0] * Math.sin(a) + t[1] * Math.cos(a), a, v: v.id, q, lk, k }); }
-      rund(v.x, v.z, v.k ? 1.02 : .68); if (v.k) for (let i = 0; i < 7; i++) { const a = i * .62 - 1.86; rund(v.x + Math.cos(v.id) * Math.sin(a) * 1.75 - Math.sin(v.id) * Math.cos(a) * 1.75, v.z - Math.sin(v.id) * Math.sin(a) * 1.75 - Math.cos(v.id) * Math.cos(a) * 1.75, .22); }
+      for (let i = 0; i < Math.min(v.h, sl.length); i++) { const q = sl[i], a = -q.a + 1.57, k = .82 + Sim.hash(i, v.id, 9) * .28, lk = s.own[1].includes(q), t = lk ? [0, .84 * k * .92] : ST ? ST.tuer.map(e => e * k) : [.3 * k, 1.05 * k], o = lk ? { x: q.x, z: q.z, r: 1.02 * k * .92, haus: 1 } : ST ? { x: q.x, z: q.z, r: ST.hausR * k, haus: 1 } : { x: q.x, z: q.z, a, hx: .82 * k, hz: 1.02 * k, haus: 1 }; add(o); tueren.push({ x: q.x + t[0] * Math.cos(a) + t[1] * Math.sin(a), z: q.z - t[0] * Math.sin(a) + t[1] * Math.cos(a), a, v: v.id, q, lk, k, s: ST ? ST.schlot : null }); }
+      rund(v.x, v.z, v.k ? 1.02 : ST ? ST.platzR : .68); if (v.k) for (let i = 0; i < 7; i++) { const a = i * .62 - 1.86; rund(v.x + Math.cos(v.id) * Math.sin(a) * 1.75 - Math.sin(v.id) * Math.cos(a) * 1.75, v.z - Math.sin(v.id) * Math.sin(a) * 1.75 - Math.cos(v.id) * Math.cos(a) * 1.75, .22); }
       if (s.shrine) { rund(s.shrine.x, s.shrine.z, .55); for (let i = 0; i < 6; i++) rund(s.shrine.x + Math.cos(i * 1.047) * 1.35, s.shrine.z + Math.sin(i * 1.047) * 1.35, .24); }
     }
     if (w.vk && w.vk.mk && !w.vk.war) for (let i = 0; i < 4; i++) { const m = w.vk.mk, a = i * 1.57 + .5, x = m.x + Math.cos(a) * 1.9, z = m.z + Math.sin(a) * 1.9; if (H(x, z) > .2) add({ x, z, a: -a - 1.57, hx: .85, hz: .42 }); }
     w.th.forEach(t => rund(t.x, t.z, t.fl ? .2 : .42)); w.mon.forEach(m => { const c = Math.cos(m.y), d = Math.sin(m.y); m.k === 1 ? [-1.3, 1.3].forEach(b => add({ x: m.x + b * c, z: m.z - b * d, a: m.y, hx: .36, hz: .42 })) : rund(m.x, m.z, m.k ? .95 : 1.02); });
-    { const q = wreck.position, a = wreck.rotation.y; for (const b of [-1.7, -.6, .6, 1.8, 3]) rund(q.x + Math.sin(a) * b, q.z + Math.cos(a) * b, b > 2 ? .5 : .95); }
+    if (!ST) { const q = wreck.position, a = wreck.rotation.y; for (const b of [-1.7, -.6, .6, 1.8, 3]) rund(q.x + Math.sin(a) * b, q.z + Math.cos(a) * b, b > 2 ? .5 : .95); }
   }
   function stoss(x, z, r, ohne) { // schiebt aus allem Festen heraus; null: Weg ist frei
     const l = zellen.get(Math.floor(x / ZK) * 1000 + Math.floor(z / ZK)); if (!l) return null; let hit = null;
@@ -249,7 +280,7 @@ function createView(canvas, calm) {
   const heim = (w, v, p) => { const s = spots[v.id], own = s && s.own ? s.own[p.z ? p.id % 2 : p.k ? 1 : 0] : [], pool = own.length ? own : Sim.slots(w, v).slice(0, Math.max(1, v.h)); return pool[p.f.length * 7 % Math.max(1, pool.length)] || v; };
   const ground = (x, z) => { const h = fuss ? boden(x, z) : H(x, z), c = Math.cos(G.a), d = Math.sin(G.a), r = (x - G.fx) * c + (z - G.fz) * d, b = Math.abs((z - G.fz) * c - (x - G.fx) * d); if (r < -.6 || r > 2.98 || b > 2.4) return h; const q = r < .5 ? null : G.rows[Math.min(2, Math.floor((r - .52) / .8))]; return q ? Math.max(h, b < q.b / 2 ? q.y : h) : b < 1.3 ? G.y : h; };
   function people(w, dt, t) {
-    M.body.start(); M.head.start(); M.hat.start(); M.hood.start(); M.lamp.start(); const seen = new Set(), n0 = awake[0] > .5, n1 = awake[1] > .5, half = tod > .6 && tod < .95 || tod > .1 && tod < .45 || dark > .6, dusky = Math.max(lit, dark), beat = t * 1000 / chor.ms * Math.PI; let q = 0;
+    M.body.start(); M.head.start(); M.hat.start(); M.hood.start(); M.lamp.start(); FR.huete('start'); const seen = new Set(), n0 = awake[0] > .5, n1 = awake[1] > .5, half = tod > .6 && tod < .95 || tod > .1 && tod < .45 || dark > .6, dusky = Math.max(lit, dark), beat = t * 1000 / chor.ms * Math.PI; let q = 0;
     for (const p of Sim.living(w)) {
       const v = Sim.vill(w, p.v); if (!v) continue; seen.add(p.id); const k = p.k ? 1 : 0, home = heim(w, v, p); let f = folk.get(p.id);
       const up = p.z ? half : k ? n1 : n0, inn = !up && p.id % 13 !== 0 && !(f && f.wach > 0);
@@ -273,15 +304,16 @@ function createView(canvas, calm) {
       const hide = inn && !f.go && d < 1; f.k += ((hide ? 0 : 1) - f.k) * Math.min(1, dt * 4); if (f.k < .04) { f.on = 0; continue; } f.on = 1;
       const a = Sim.age(w, p), s = f.k * (a < 16 ? .42 + a * .032 : a > 65 ? .86 : .95) * 1.08 * (fuss ? 1 + (KLEIN - 1) * (fuss.auf ?? 1) : 1), sings = f.at === 1 && !move, bob = calm ? 0 : move ? Math.abs(Math.sin(t * 7 * f.sp + f.ph)) * (fuss ? .035 : .1) : sings ? Math.abs(Math.sin(beat * .5)) * (k ? .05 : .13) * (fuss ? .5 : 1) : 0, sway = sings && !calm ? Math.sin(beat * .5 + (k ? f.x : 0)) * .13 : 0, y = Math.max(ground(f.x, f.z), -.1) + bob; f.y = y; f.s = s;
       let fa = f.a; if (fuss) { let t = (f.a - f.b) % 6.2832; if (t > Math.PI) t -= 6.2832; if (t < -Math.PI) t += 6.2832; fa = f.b += t * Math.min(1, dt * 7); }
-      const cl = VCL[p.id % 5 || k ? v.c : p.id % 7], king = p.id === v.lead && v.king, dicht = fuss && nah && weit < 22, lampe = dusky > .4 && a > 7 && (k ? p.id % 3 : p.id % 13 === 0 || f.at === 2);
-      if (dicht) nah.person(p, { x: f.x, y, z: f.z, a: fa, s, k, alter: a, geht: move ? t * 7 * f.sp + f.ph : null, singt: sings, cl: k ? tmp.copy(cl).multiplyScalar(.42).lerp(NIGHTC, .25).clone() : cl, kapuze: p.z ? cl : cl.clone().multiplyScalar(.62), haut: (k ? SKIN1 : SKIN)[Sim.hash(p.f.length, p.f.charCodeAt(0), 3) * (k ? 4 : 5) | 0], haar: a > 60 ? HAIR[5] : HAIR[p.id % 5], redet: p.id === fuss.rede ? fuss.mund || 0 : 0, laune: p.id === fuss.rede ? fuss.laune || '' : '', licht: lampe, king, bob: bob * .6 + sway, weit }, clock);
+      const cl = VCL[p.id % 5 || k ? v.c : ST ? 11 + (ST.a - 2) * 5 + (p.id / 5 | 0) % 5 : p.id % 7], king = p.id === v.lead && v.king, dicht = fuss && nah && weit < 22, lampe = dusky > .4 && a > 7 && (k ? p.id % 3 : p.id % 13 === 0 || f.at === 2);
+      if (dicht) nah.person(p, { x: f.x, y, z: f.z, a: fa, s, k, alter: a, geht: move ? t * 7 * f.sp + f.ph : null, singt: sings, cl: k ? tmp.copy(cl).multiplyScalar(.42).lerp(NIGHTC, .25).clone() : cl, kapuze: p.z ? cl : cl.clone().multiplyScalar(.62), haut: (k ? SKIN1 : SKIN)[Sim.hash(p.f.length, p.f.charCodeAt(0), 3) * (k ? 4 : 5) | 0], haar: a > 60 ? HAIR[5] : HAIR[p.id % 5], redet: p.id === fuss.rede ? fuss.mund || 0 : 0, laune: p.id === fuss.rede ? fuss.laune || '' : '', licht: lampe, king, bob: bob * .6 + sway, weit, zeug: p.a > 1 ? FR.zeug(p.a, p.j) : undefined }, clock);
       M.body.put(f.x, y + .4 * s, f.z, fa, s, s, k ? tmp.copy(cl).multiplyScalar(.42).lerp(NIGHTC, .25) : cl, 0, bob * .6 + sway); M.head.put(f.x, y + .97 * s, f.z, fa, s, s, (k ? SKIN1 : SKIN)[Sim.hash(p.f.length, p.f.charCodeAt(0), 3) * (k ? 4 : 5) | 0]);
       if (k && !dicht) M.hood.put(f.x, y + 1.0 * s, f.z, fa, s, s, p.z ? cl : tmp.copy(cl).multiplyScalar(.62)); if (!k || king) M.hat.put(f.x, y + (k ? 1.16 : 1.0) * s, f.z, fa, s, king ? s * 1.9 : s, king ? GOLD : a > 60 ? HAIR[5] : HAIR[p.id % 5], dicht && !k ? -.3 : 0);
+      if (p.a > 1 && a > 6 && !king) { const hf = HUTF[p.a]; tmp.copy(cl); if (hf) tmp.lerp(hf[0], hf[1]); FR.hut(p.a).put(f.x, y + 1.0 * s, f.z, fa, s, s, tmp, 0, bob * .6 + sway); }
       if (lampe) { const lx = f.x + Math.cos(fa) * .36 * s + Math.sin(fa) * .12, lz = f.z - Math.sin(fa) * .36 * s + Math.cos(fa) * .12, ly = y + .52 * s; M.lamp.put(lx, ly, lz, fa, s, s, k ? LAMP : LAMPW); small.put(lx, ly, lz, k ? MINT : WARM, .85 * f.k); }
     }
     for (const id of folk.keys()) if (!seen.has(id)) folk.delete(id);
-    M.body.end(); M.head.end(); M.hat.end(); M.hood.end(); M.lamp.end();
-    const kv = w.v.filter(v => !v.k); M.sheep.start(); for (const s of flock) { const v = kv[s.i % (kv.length || 1)]; if (!v) break; if (s.v !== v.id || (s.w -= dt) < 0) { const a = Math.random() * 6.28, r = 8 + Math.random() * 5, x = v.x + Math.cos(a) * r, z = v.z + Math.sin(a) * r; if (H(x, z) > .5) { s.tx = x; s.tz = z; if (s.v !== v.id) { s.x = x; s.z = z; } s.v = v.id; } s.w = 4 + Math.random() * 14; } const dx = s.tx - s.x, dz = s.tz - s.z, d = Math.hypot(dx, dz); if (d > .3 && n0) { s.x += dx / d * dt * (fuss ? .3 : .5); s.z += dz / d * dt * (fuss ? .3 : .5); s.a = Math.atan2(dx, dz); if (fuss) { const q = stoss(s.x, s.z, .25); if (q) { s.x = q.x; s.z = q.z; s.w = Math.min(s.w, .4); } } } if (H(s.x, s.z) > .1) M.sheep.put(s.x, H(s.x, s.z), s.z, s.a, fuss ? .7 : 1); } M.sheep.end();
+    M.body.end(); M.head.end(); M.hat.end(); M.hood.end(); M.lamp.end(); FR.huete('end');
+    const kv = w.v.filter(v => !v.k), hm = ST ? ST.tier : M.sheep; hm.start(); for (const s of flock) { const v = kv[s.i % (kv.length || 1)]; if (!v) break; if (s.v !== v.id || (s.w -= dt) < 0) { const a = Math.random() * 6.28, r = 8 + Math.random() * 5, x = v.x + Math.cos(a) * r, z = v.z + Math.sin(a) * r; if (H(x, z) > .5) { s.tx = x; s.tz = z; if (s.v !== v.id) { s.x = x; s.z = z; } s.v = v.id; } s.w = 4 + Math.random() * 14; } const dx = s.tx - s.x, dz = s.tz - s.z, d = Math.hypot(dx, dz); if (d > .3 && n0) { s.x += dx / d * dt * (fuss ? .3 : .5); s.z += dz / d * dt * (fuss ? .3 : .5); s.a = Math.atan2(dx, dz); if (fuss) { const q = stoss(s.x, s.z, .25); if (q) { s.x = q.x; s.z = q.z; s.w = Math.min(s.w, .4); } } } if (H(s.x, s.z) > .1) hm.put(s.x, H(s.x, s.z), s.z, s.a, fuss ? .7 : 1); } hm.end();
   }
 
   // --- Kamera ---
@@ -310,7 +342,7 @@ function createView(canvas, calm) {
   function light(dt) {
     let i = 0; while (i < SK.length - 2 && SK[i + 1][0] < tod) i++; const a = SK[i], b = SK[i + 1], k = Math.max(0, Math.min(1, (tod - a[0]) / (b[0] - a[0])));
     dark = Math.min(1, Math.max(0, fx.ecl > 0 ? Math.min(fx.ecl / 1.5, (11 - fx.ecl) / 2, 1) : 0)); const st = Math.min(1, fx.storm / 2), two = W && W.vk ? 1 : 0;
-    scene.background.copy(a[1]).lerp(b[1], k).lerp(tmp.copy(SK[0][1]), dark * .92).lerp(C('#3d5560'), st * .75); scene.fog.color.copy(scene.background);
+    scene.background.copy(a[1]).lerp(b[1], k); if (ST) scene.background.lerp(ST.himmel, ST.neigt * (1 - lit * .88)); scene.background.lerp(tmp.copy(SK[0][1]), dark * .92).lerp(C('#3d5560'), st * .75); scene.fog.color.copy(scene.background);
     sun.color.copy(a[2]).lerp(b[2], k).lerp(SK[0][2], dark); sun.intensity = (a[3] + (b[3] - a[3]) * k) * (1 - dark * .75) * (1 - st * .6) + fx.flash; hemi.intensity = (a[4] + (b[4] - a[4]) * k) * (1 - dark * .45) * (1 - st * .3) + (two * .1) * lit;
     hemi.color.copy(scene.background).lerp(C('#ffffff'), .55);
     const day = tod > .23 && tod < .85, u = day ? (tod - .23) / .62 : ((tod + (tod < .5 ? 1 : 0)) - .85) / .38, ang = Math.PI * (.08 + u * .84), ox = Math.cos(ang), oy = Math.sin(ang);
@@ -325,7 +357,9 @@ function createView(canvas, calm) {
     // Die Tür: verschlossen, bis sie einmal aufgeht. Danach steht sie nachts offen und tagsüber zu, weil drinnen jemand schläft
     const goalA = two ? awake[1] ? arr > 0 ? 1 : .72 : .02 : 0; ajar += (goalA - ajar) * Math.min(1, dt * (arr > 0 ? .55 : .9)); leaves[0].rotation.y = -ajar * 1.95; leaves[1].rotation.y = ajar * 1.95; glowIn.color.copy(C('#0a0912')).lerp(C('#b9fff0'), Math.min(1, ajar * 1.25));
     if (ajar > .04) { const c = Math.cos(G.a), d = Math.sin(G.a); big.put(G.fx + c * .4, G.y + 1.7, G.fz + d * .4, MINT, ajar * (.35 + lit * .5)); big.put(G.fx + c * 2, G.y + .8, G.fz + d * 2, MINT, ajar * .3 * lit); }
-    if (lit > .03) for (const g of glows) big.put(g.x, g.y, g.z, g.k === 3 ? WARM : MINT, lit * (g.k === 3 ? (fair ? .8 : .2) : .3 * g.k)); if (lit > .1 && W) for (const v of W.v) if (!v.k && spots[v.id]) big.put(v.x, spots[v.id].y + .9, v.z, WARM, lit * .42 * (1 - late * .5) * (fx.storm < 1 ? 1 : 0));
+    if (lit > .03) for (const g of glows) big.put(g.x, g.y, g.z, g.k === 3 || g.w ? WARM : MINT, lit * (g.w || (g.k === 3 ? (fair ? .8 : .2) : .3 * g.k))); if (lit > .1 && W) for (const v of W.v) if (!v.k && spots[v.id] && (!ST || ST.feuer)) big.put(v.x, spots[v.id].y + .9, v.z, WARM, lit * .42 * (1 - late * .5) * (fx.storm < 1 ? 1 : 0));
+    if (vulk) { big.put(vulk.x, vulk.y + 1.2, vulk.z, FEUER, .22 + lit * .62); if (lit > .1) for (let i = 0; i < 4; i++) big.put(vulk.x + Math.sin(i * 1.6) * 1.8, vulk.y + 3 + i * 1.7, vulk.z + Math.cos(i * 1.6) * 1.8, FEUER, lit * (.3 - i * .06)); }
+    if (ST && ST.mal && ST.mal.licht && mal[0]) { const q = mal[0], y = q.y + ST.mal.licht; big.put(q.x + .45, y, q.z, WARM, .3 + lit * .7); FR.strahl(q, y, calm ? 1 : clock, .1 + lit * .42); } // das Licht dreht sich, sehen kann es niemand
   }
 
   api = {
@@ -351,7 +385,7 @@ function createView(canvas, calm) {
       if (nah) nah.zeig(!!o); deco = null; dirty = ''; paintAt = -9; cw = 0; ring.visible = false; luft = -1; linse(o ? o.auf ?? 1 : 0); cam.near = o ? .06 : 1; cam.rotation.order = o ? 'YXZ' : 'XYZ';
       sun.shadow.normalBias = o ? .025 : .06; sun.shadow.bias = o ? -.0004 : -.0006; if (!o) { sun.target.position.set(0, 0, 0); for (const f of folk.values()) f.wach = f.gr = 0; }
     },
-    get tueren() { return tueren; }, get kamera() { return cam; }, get kahn() { return nah && nah.kahn; }, get flock() { return flock; }, get spots() { return spots; }, get fair() { return fair; }, boden: (x, z) => ground(x, z), stoss, heim: (v, p) => heim(W, v, p),
+    get tueren() { return tueren; }, get kamera() { return cam; }, get kahn() { return nah && nah.kahn; }, get flock() { return flock; }, get spots() { return spots; }, get fair() { return fair; }, get stil() { return ST; }, get mal() { return mal; }, boden: (x, z) => ground(x, z), stoss, heim: (v, p) => heim(W, v, p),
     weck(id, x, z, a) { const f = folk.get(id); if (!f) return null; f.wach = 40; f.x = f.tx = x; f.z = f.tz = z; f.a = f.b = a; f.at = 0; f.go = 0; f.w = 30; f.hold = 0; f.gc = -1; return f; }, // jemand kommt an die Tür
     wohin(x, y) { // Punkt auf dem Boden unter einer Stelle des Bildes
       const o = cam.position, d = new T.Vector3(x / cw * 2 - 1, 1 - y / chh * 2, .5).unproject(cam).sub(o).normalize(); for (let t = .3; t < 45; t += t < 8 ? .12 : .4) { const px = o.x + d.x * t, py = o.y + d.y * t, pz = o.z + d.z * t; if (py < ground(px, pz)) return { x: px, z: pz, d: t }; } return null; },
@@ -368,10 +402,11 @@ function createView(canvas, calm) {
       if (fuss) linse(fuss.auf ?? 1); light(dt); layout(w); const mo = (w.t % 12) + frac; if (Math.abs(mo - paintAt) > (speed > 2 ? .9 : .3)) { paintAt = mo; paint(mo); }
       if (fuss) nah.start(); people(w, speed ? dt * (speed > 2 ? 2 : speed > .5 ? 1.5 : 1) : settle ? dt : 0, clock); small.end(); big.end();
       const pa = sea.geometry.attributes.position, amp = .07 + Math.min(1, fx.storm / 3) * .3; if (!calm) { for (let i = 0; i < pa.count; i++) { const x = seaBase[i * 3], z = seaBase[i * 3 + 2]; pa.array[i * 3 + 1] = Math.sin(x * .5 + clock * .9) * amp + Math.cos(z * .6 + clock * .7) * amp; if (x * x + z * z > 3900) pa.array[i * 3 + 1] = 0; } pa.needsUpdate = true; }
-      M.flame.start(); M.gem.start(); for (const v of w.v) { const s = spots[v.id]; if (!s) continue; const k = .8 + Math.sin(clock * 9 + v.id) * .15; if (fx.storm < 1 && !v.k) { M.flame.put(v.x, s.y + .5, v.z, clock * 2.3, .95, k * 1.15); M.flame.put(v.x, s.y + .42, v.z, 2 - clock * 1.7, 1.2, .5 + Math.sin(clock * 13 + v.id) * .1); } if (s.shrine) M.gem.put(s.shrine.x, s.shrine.y + 1.15 + Math.sin(clock * 1.4) * .12, s.shrine.z, clock * .6, 1.25); } for (const t of w.th) if (!t.fl) M.gem.put(t.x, H(t.x, t.z) + (fuss ? .78 : .95) + Math.sin(clock * 1.7 + t.x) * .08 * (fuss ? .4 : 1), t.z, clock * .5, fuss ? .55 : .9); M.flame.end(); M.gem.end();
+      M.flame.start(); M.gem.start(); for (const v of w.v) { const s = spots[v.id]; if (!s) continue; const k = .8 + Math.sin(clock * 9 + v.id) * .15; if (fx.storm < 1 && !v.k && (!ST || ST.feuer)) { M.flame.put(v.x, s.y + .5, v.z, clock * 2.3, .95, k * 1.15); M.flame.put(v.x, s.y + .42, v.z, 2 - clock * 1.7, 1.2, .5 + Math.sin(clock * 13 + v.id) * .1); } if (s.shrine) M.gem.put(s.shrine.x, s.shrine.y + 1.15 + Math.sin(clock * 1.4) * .12, s.shrine.z, clock * .6, 1.25); } for (const t of w.th) if (!t.fl) M.gem.put(t.x, H(t.x, t.z) + (fuss ? .78 : .95) + Math.sin(clock * 1.7 + t.x) * .08 * (fuss ? .4 : 1), t.z, clock * .5, fuss ? .55 : .9); M.flame.end(); M.gem.end();
       M.bottle.start(); for (const t of w.th) if (t.fl) { // Flaschen liegen schräg im Sand. Eine, die gerade kommt, schaukelt vom offenen Wasser herein
         const h = H(t.x, t.z), a = t.fl * 1.7, u = welle && welle.fl === t.fl ? Math.min(1, welle.t / welle.d) : 1, e = u * u * (3 - 2 * u); if (u >= 1) { M.bottle.put(t.x, h + (fuss ? .09 : .17), t.z, a, fuss ? .5 : 1.05, fuss ? .5 : 1.05, null, 1.18, 0); if (lit > .1) small.put(t.x, h + .45, t.z, MINT, lit * .5); continue; }
         const x = welle.x + (t.x - welle.x) * e, z = welle.z + (t.z - welle.z) * e, y = Math.max(H(x, z) + .12, .06 + Math.sin(clock * 2.1) * .07); M.bottle.put(x, y, z, a + Math.sin(clock * .9) * .5, 1.05, 1.05, null, .7 + Math.sin(clock * 1.7) * .3, Math.sin(clock * 2.3) * .22); }
+      if (vulk) FR.vulkan(vulk, vulk.y, clock, true, calm);
       if (treibt) { const x = cur.x + Math.sin(clock * .21) * 1.6, z = cur.z + Math.cos(clock * .17) * 1.6; if (H(x, z) < -.2) M.bottle.put(x, .16 + (calm ? 0 : Math.sin(clock * 1.9) * .1), z, clock * .16, 1.5, 1.5, null, .62 + (calm ? 0 : Math.sin(clock * 1.3) * .32), calm ? 0 : Math.sin(clock * 1.9 + .6) * .26); } M.bottle.end(); if (welle && (welle.t += dt) > welle.d) welle = null;
       M.bat.start(); if (lit > .6 && !calm) { const kv = w.v.filter(v => v.k); for (let i = 0; i < Math.min(12, kv.length * 5); i++) { const v = kv[i % kv.length], a = clock * (.5 + i % 4 * .13) * (i % 2 ? 1 : -1) + i * 1.9, q = 3.5 + i % 5 * 1.3 + Math.sin(clock * .7 + i) * 1.2; M.bat.put(v.x + Math.cos(a) * q, (spots[v.id] ? spots[v.id].y : 3) + 4 + i % 3 * .9 + Math.sin(clock * 2.1 + i) * .6, v.z + Math.sin(a) * q, -a + (i % 2 ? 0 : 3.14), .62, .62 * (1 + Math.sin(clock * 19 + i) * .9), null, 0, Math.sin(clock * 1.3 + i) * .4); } } M.bat.end();
       M.gull.start(); for (let i = 0; i < (lit > .5 && w.vk ? 0 : 9); i++) { const a = clock * .12 * (i % 2 ? 1 : -1) + i * 2.1, q = 20 + i * 3.4; M.gull.put(Math.cos(a) * q, 9 + i % 4 * 2 + Math.sin(clock + i), Math.sin(a) * q, -a + (i % 2 ? 0 : 3.14), .75, .75, null, 0, Math.sin(clock * .8 + i) * .3); } M.gull.end();
@@ -386,4 +421,7 @@ function createView(canvas, calm) {
   };
   return api;
 }
-createView.COLORS = ['#d92b3a', '#f2b632', '#2f6fb0', '#e9e4d4', '#e07a3f', '#7a4b94', '#2f9e8f', '#4a63b8', '#2a9d94', '#b0559a', '#7f8fb3'];
+// Dorffarben: 0 bis 6 Strandleute, 7 bis 10 Schummerlinge, danach je fünf für die Völker 2 bis 7
+createView.COLORS = ['#d92b3a', '#f2b632', '#2f6fb0', '#e9e4d4', '#e07a3f', '#7a4b94', '#2f9e8f', '#4a63b8', '#2a9d94', '#b0559a', '#7f8fb3',
+  '#c8643c', '#d9a441', '#4f8f7f', '#8c3b2e', '#6d6a78', '#e8556d', '#5fa8d3', '#f0c05a', '#8f7cc0', '#5aa58c', '#e2b72f', '#e2703a', '#3f7f8c', '#8fa3a6', '#b5485d',
+  '#2c3e63', '#e5533c', '#8a6fb0', '#e0b23a', '#3c8a6b', '#d98e5f', '#4fa39a', '#c9657b', '#d9b24a', '#6d86b8', '#b8424c', '#3f6fa3', '#d4a63f', '#5f9468', '#8b6fa6'];

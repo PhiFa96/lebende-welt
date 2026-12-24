@@ -643,7 +643,7 @@ const Sim = ((Song, VO) => {
     const t = `${L(p)} verließ ${from.n} mit ${mates.size - 1} Leuten${why ? ', ' + why + ',' : ''} und gründete ${v.n}.`;
     log(w, 3, t, 'gruendung', [p], v);
     legend(w, 'gruendung', v, { h: H(p), n: mates.size - 1, d: v.n }, t, 1.2);
-    if (from.mu) { const e = { n: p.n, s: p.s, o: from.n }; v.mu = Song.inherit(from.mu, kind, tune(w, v), year(w.t), e); v.mu.t = w.t; if (from.old) { v.old = Song.inherit(from.old, kind, tune(w, v), year(w.t), e); v.old.t = w.t; } ablage(w, v, kind); }
+    if (from.mu) { const e = { n: p.n, s: p.s, o: from.n, d: v.n }; v.mu = Song.inherit(from.mu, kind, tune(w, v), year(w.t), e); v.mu.t = w.t; if (from.old) { v.old = Song.inherit(from.old, kind, tune(w, v), year(w.t), e); v.old.t = w.t; } ablage(w, v, kind); }
     return v;
   }
 
@@ -956,6 +956,8 @@ const Sim = ((Song, VO) => {
     if (w.t - (w.cd.finsternis || -99) + 12 < 24) o.push('Ich zähle jetzt jeden Abend die Sonne nach.');
     return o[Math.floor(Math.random() * o.length)];
   }
+  // Das regierende Tier mit Artikel. fall: n die Ziege, d der Ziege, a die Ziege; dem Schneehasen, nicht dem Schneehase
+  const tier = (w, v, fall = 'n') => { const q = volk(w.a), n = q ? q.tier.n : v.k ? 'Eule' : 'Ziege'; return (q ? q.tier.g : 'f') === 'f' ? (fall === 'd' ? 'der ' : 'die ') + n : { n: 'der ', d: 'dem ', a: 'den ' }[fall] + n + (fall !== 'n' && n.endsWith('e') ? 'n' : ''); };
   const ruler = (w, v) => v.goat ? { goat: v.goat.n, t: volk(w.a) ? volk(w.a).tier.n : v.k ? 'Eule' : 'Ziege' } : w.p[v.lead] ? { p: w.p[v.lead], t: v.king ? (w.p[v.lead].s === 'm' ? 'König' : 'Königin') : 'Oberhaupt' } : null;
 
   // Eine fertige Welt mit Vorgeschichte: Generationen vor der Ankunft des Spielers
@@ -973,6 +975,6 @@ const Sim = ((Song, VO) => {
   }
 
   const lib = { rnd, pick, ch, int, clamp, log, mem, rel, person, legend, stufe, H, L, Lk, Up, list, tune, uebernimm, marry, die, inherit: Song.inherit, addVillage, cols: 5 };
-  return { lib, use, volk, satz, FORM, noise: fbm, VOLK, k01, quote, gate, peak, heal, standing, flasche, singt, weicht, FLASCHEN, sing, mine, create, begin, tick, besuch, fate, ready, cool, POWERS, THINGS, TR, height, slope, slots, beach, age, year, full, job, plain, living, inV, vill, any, adult, feuds, thought, ruler, cultOf, obj, pr, num, hash, fleck: noise, LADDER };
+  return { tier, lib, use, volk, satz, FORM, noise: fbm, VOLK, k01, quote, gate, peak, heal, standing, flasche, singt, weicht, FLASCHEN, sing, mine, create, begin, tick, besuch, fate, ready, cool, POWERS, THINGS, TR, height, slope, slots, beach, age, year, full, job, plain, living, inV, vill, any, adult, feuds, thought, ruler, cultOf, obj, pr, num, hash, fleck: noise, LADDER };
 })(typeof module !== 'undefined' ? require('./song.js') : Song, typeof module !== 'undefined' ? require('./voelker.js') : typeof Voelker !== 'undefined' ? Voelker : null);
 if (typeof module !== 'undefined') module.exports = Sim;

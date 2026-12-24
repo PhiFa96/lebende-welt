@@ -263,4 +263,127 @@ const Voelker = (() => {
   };
   return V;
 })();
+// Was die Leute sagen, wenn man sie fragt. eigen: die eine Frage, die man nur diesem Volk stellt. {g} ist der Name des regierenden Tiers, {n} der eigene
+{
+  const V = Voelker, G = { 2: 'm', 3: 'm', 4: 'f', 5: 'f', 6: 'f', 7: 'm' }; for (const k in G) V[k].tier.g = G[k];
+  V[2].antwort = {
+    eigen: ['Wem zahlt ihr Miete?', 'Dem Vulkan. Einen Kessel im Monat, bei Verspätung zwei. Einmal waren wir drei Tage zu spät. Seitdem gibt es das Oberdorf nicht mehr.', 'Dem Berg. Er wohnt über uns, unter uns und, wenn wir nicht zahlen, zwischen'],
+    kind: ['Ich bin {n}. Ich kann schon halbe Sätze ganz allein', 'Spielst du Lava mit mir? Der Boden ist wirklich'],
+    volk: ['Wir sind die Kesselleute. Immer zwei auf einen Kessel, immer zwei auf einen', 'Der Vulkan ist unser Vermieter. Er ist aufbrausend, aber die Lage ist gut.'],
+    essen: ['Vulkansuppe. Sie ist fertig, bevor man sie bestellt.', 'Wir kochen im Boden. Man muss nur schnell genug wieder herausholen, was man'],
+    wetter: ['Heiß von unten, sonst normal.', 'Heute regnet es ein wenig Asche. Das macht die Haut weich, sagt einer, der keine mehr hat.'],
+    himmel: ['Den sieht man manchmal zwischen zwei Rauchwolken. Er wirkt unbewohnt. Wir haben trotzdem gewinkt.'],
+    sinn: ['Pünktlich zahlen. Alles andere ergibt sich, oder es ergießt sich.'],
+    glueck: ['Mir ist warm. Das ist schon viel, und es wird eher mehr.', 'Mir fehlt nichts. Nur das Ende vom'],
+    glaube: ['Ich glaube, was der Berg sagt. Er sagt: Grummel. Man kann sehr viel hineinlesen.'],
+    traum: ['Ich habe geträumt, der Vermieter klopft. Dann hat er wirklich geklopft. Es wurde sehr hell.'],
+    tod: ['Wenn hier jemand stirbt, lässt man seinen letzten Satz offen. Es stehen schon sehr viele Sätze offen.'],
+    liebe: ['Ich suche noch jemanden, der meine Sätze beendet. Bisher haben alle nur genickt und sind'],
+    regent: ['Der Salamander {g}. Wenn es ihm zu heiß wird, gehen wir auch. Bisher wurde es ihm nie zu heiß.'],
+    meer: ['Das Meer ist unser Kühlwasser. Dahinter wohnen angeblich Leute, die ihre Sätze ganz allein'],
+    abschied: ['Leb', 'Geh ruhig. Den Rest vom Satz schicke ich dir nach.'],
+    wieder: ['Da bist du ja wieder. Du hast damals mitten im Gespräch aufgehört. Das hat mir sehr gefallen.']
+  };
+  V[3].antwort = {
+    eigen: ['Wer ist der Wolf?', 'Bitte. Nicht so laut. Er wohnt zwischen Gis und Es, und die Wände sind dünn.', 'Man hört ihn, wenn man die falsche Quinte spielt. Danach hört man lange nichts. Das ist er auch.'],
+    kind: ['Guten Tag. Ich bin {n}. Ich darf Sie leider noch nicht duzen.', 'Verzeihung, sind Sie der Wolf? Nein? Schade. Ich meine: zum Glück.'],
+    volk: ['Wir sind die Fröstlinge. Verzeihen Sie. Wir wären lieber etwas Wärmeres geworden.', 'Wir siezen einander. Duzen darf man sich, wenn man zusammen eine Lawine überlebt hat. Auch dann nur bis Mittag.'],
+    essen: ['Suppe. Zuerst hält man sie, dann isst man sie. Bitte nehmen Sie meinen Löffel, er ist noch etwas warm.', 'Flechten mit Eis. Ohne Eis, wenn Besuch da ist.'],
+    wetter: ['Es ist kalt. Ich sage das nur der Vollständigkeit halber.', 'Morgen wird es weiß. Darauf lege ich mich fest.'],
+    himmel: ['Sehr klar. Nachts sind es so viele Sterne, dass man sich entschuldigen möchte.'],
+    sinn: ['Niemandem zur Last fallen. Und wenn, dann leise.'],
+    glueck: ['Danke der Nachfrage. Ich spüre meine Füße nicht, aber ich vertraue darauf, dass es ihnen gut geht.'],
+    glaube: ['Ich glaube an geschlossene Türen.'],
+    traum: ['Ich träumte, es taut. Alle standen herum und wussten nicht, wohin mit den Händen.'],
+    tod: ['Unsere Toten liegen im Eis. Sie sehen gut aus. Man grüßt sie und schämt sich ein wenig, weil man selbst älter wird.'],
+    liebe: ['Nein. Ich habe einmal jemandem meine Handschuhe angeboten. Angenommen wurde nur der linke.'],
+    regent: ['Der Schneehase {g}. Er hat noch nie jemanden unterbrochen. Man sieht ihn selten, aber man fühlt sich gut vertreten.'],
+    meer: ['Dahinter soll es wärmer sein. Wir wollten niemandem die Wärme wegnehmen, darum sind wir hiergeblieben.'],
+    abschied: ['Auf Wiedersehen. Bitte nehmen Sie ein warmes Wort mit. Aber erst zu Hause aufmachen.', 'Gehen Sie vorsichtig. Und falls es hinter Ihnen heult: Bitte nicht zurückgrüßen.'],
+    hallo: ['Guten Tag. Das sagte ich bereits. Ich sage es gern noch einmal, es wärmt.'], danke: ['Ich bitte Sie. Ich bitte Sie wirklich.'],
+    mich: ['Nein, leider. Ich bitte um Verzeihung. Ich werde mir Mühe geben, Sie nachträglich zu kennen.'],
+    wieder: ['Sie sind wieder da. Und keinen Tag älter. Ich möchte nicht unhöflich sein, aber: Wie machen Sie das?', 'Oh, Sie. Ich habe Ihnen damals eine Antwort eingekocht. Sie müsste jetzt fertig sein.'],
+    sage: ['Verzeihung, sind Sie {s}? Man erzählt sich, Sie stellen Fragen. Ich habe vorsorglich Antworten eingekocht.']
+  };
+  V[4].antwort = {
+    eigen: ['Wie sehe ich aus?', 'Groß, hell und ein bisschen nass. Ich rate nur, aber ich rate gern freundlich.', 'Du klingst nach schönen Ohren. Mehr kann ich nicht verantworten.'],
+    kind: ['Ich bin {n}! Ich stehe links von dir. Oder du rechts von mir.', 'Fang mich! Du musst nur dahin, wo ich gerade gerufen habe.'],
+    volk: ['Wir sind die Nebler. Es gibt hier ungefähr siebzig von uns, nach Gehör.', 'Wir haben einander noch nie gesehen. Das ist das Geheimnis unserer Ehen.'],
+    essen: ['Suppe. Ich hoffe jedenfalls, dass es Suppe war.', 'Etwas Weiches. Ich habe aufgehört zu fragen, als es geantwortet hat.'],
+    wetter: ['Neblig. Ich sage es dir nächste Woche gern noch einmal.', 'Man erzählt, der Nebel habe sich einmal gehoben. Es soll sehr peinlich gewesen sein.'],
+    himmel: ['Davon habe ich gehört. Er klingt nach oben.'],
+    sinn: ['Antworten, wenn jemand ruft. Mehr ist es nicht. Weniger auch nicht.'],
+    glueck: ['Ich sehe blendend aus. Das sagt hier jeder über sich, und niemand hat je widersprochen.'],
+    glaube: ['Ich glaube an Geländer.', 'An alles, was zurückruft.'],
+    traum: ['Im Traum kann ich alles sehen. Es ist dort sehr unordentlich.'],
+    tod: ['Wenn jemand stirbt, merkt man es am Echo. Es ist dann höflicher.', 'Wir sagen nicht „tot“. Wir sagen: Er antwortet gerade nicht. Manche antworten schon sehr lange nicht.'],
+    liebe: ['Ich habe mich einmal in eine Stimme verliebt. Es war ein Geländer im Wind.'],
+    regent: ['Die Unke {g}. Eine sehr tiefe Stimme, sehr klare Ansagen. Meistens dieselbe.'],
+    meer: ['Da draußen tutet es manchmal. Wir tuten zurück. So hat mein Großvater geheiratet.'],
+    abschied: ['Geh auf das zu, was rauscht. Wenn es nass wird, war es richtig.', 'Leb wohl. Falls du schon weg bist: Leb trotzdem wohl.'],
+    wieder: ['Diese Stimme kenne ich! Du bist kein bisschen leiser geworden.']
+  };
+  V[5].antwort = {
+    eigen: ['Warum immer drei?', 'Eins ist einsam, zwei streiten, drei ist eine Abstimmung.', 'Vier ist nur eine Zwei, die sich verdoppelt hat. Genau so fängt Unordnung an.'],
+    kind: ['Ich bin {n}, {n}, {n}. Jetzt du, aber richtig.', 'Ich kann schon bis dreizehn zählen. Danach kommt nichts mehr, hat Papa bewiesen.'],
+    volk: ['Erstens sind wir Dreizehner. Zweitens sind wir mehr als dreizehn. Drittens sprechen wir darüber nicht.', 'Wir glauben nicht an die Oktave. Angeblich ist man nach zwölf Schritten wieder zu Hause. Wir haben nachgezählt.'],
+    essen: ['Käse, Kante, Krümel. In dieser Reihenfolge.', 'Eier essen wir nicht. Zu rund. Man weiß nie, wo vorn ist.'],
+    wetter: ['Drei Wolken. Es waren vier, aber wir haben nicht hingesehen.'],
+    himmel: ['Dreizehn Sterne sind bewiesen. Der Rest ist Vermutung.'],
+    sinn: ['Erstens geboren werden, zweitens sterben. An drittens arbeiten wir noch.'],
+    glueck: ['Zu elf Dreizehnteln ja. Die anderen zwei wohnen nebenan.'],
+    glaube: ['Ich glaube an Primzahlen. Sie lassen sich von niemandem teilen.'],
+    traum: ['Ich träumte von einem Kreis. Er kam immer wieder.'],
+    tod: ['Begraben wird zu dritt. Einer liegt, zwei beweisen, dass er recht hatte.'],
+    liebe: ['Zwei sind gerade. Das ist das Schwierige an der Liebe. Wir stellen immer noch einen Stuhl dazu.'],
+    regent: ['Die Krähe {g}. Sie krähte dreimal, das war lückenlos.'],
+    meer: ['Das Meer hat keine Ecken. Wir haben es mehrfach darauf hingewiesen.'],
+    abschied: ['Leb wohl, leb wohl, leb wohl. Jetzt darfst du.', 'Geh mit einem ungeraden Schritt los, dann stolpert das Unglück.'],
+    wieder: ['Zum zweiten Mal hier? Komm bitte schnell noch einmal, das kann so nicht stehen bleiben.']
+  };
+  V[6].antwort = {
+    eigen: ['Links oder rechts?', 'Das ist eine sehr persönliche Frage. Darf ich übermorgen antworten?', 'Ja.'],
+    kind: ['Ich bin {n}. Oder {n}. Eins von beiden.', 'Spielen wir Verstecken? Oder Finden? Ich kann bei beidem nur zusehen.'],
+    volk: ['Wir sind die Unentschiedenen. Den Namen haben andere ausgesucht. Wir waren noch nicht so weit.', 'Wir sind viele oder wenige. Es kommt darauf an, wer gerade mitgeht.'],
+    essen: ['Melone. Oder Fisch. Einmal beides, das war ein Fehler. Oder ein Anfang.'],
+    wetter: ['Sonne, vereinzelt auch Sonne. Ich will mich da nicht festlegen.'],
+    himmel: ['Er ist da oben. Oder wir hängen unten. Das wurde nie abschließend geklärt.'],
+    sinn: ['Auf der einen Seite: ja. Auf der anderen Seite ist Strand.'],
+    glueck: ['Manchmal. Meistens dann, wenn ich nicht weiß, ob ich es bin.'],
+    glaube: ['Ich halte alles für möglich, vor allem das Gegenteil.'],
+    traum: ['Ich sollte im Traum zwischen zwei Türen wählen. Ich bin dann lieber aufgewacht.'],
+    tod: ['Mein Onkel ist zwischen zwei Brunnen verdurstet. Wir besuchen beide.'],
+    liebe: ['Es gibt da jemanden. Oder jemand anderen. Die beiden wissen Bescheid und warten gemeinsam.'],
+    regent: ['Die Echse {g}. Sie hat sich einmal bewegt, da gab es fast einen Aufstand. Dafür und dagegen.'],
+    meer: ['Das Meer kommt und geht und kommt. Endlich jemand, der uns versteht.'],
+    abschied: ['Geh. Oder bleib. Du gehst? So schnell kann das also gehen. Unheimlich.', 'Nimm die linke Tür. Oder die rechte. Draußen ist auf beiden Seiten.'],
+    wieder: ['Du bist wiedergekommen. Oder du warst nie weg. Beides ist mir recht.']
+  };
+  V[7].antwort = {
+    eigen: ['Wer ist dran?', 'Du. Jetzt ich. So, damit hat keiner mehr etwas davon.', 'Das steht auf der Liste. Die Liste ist bei Otto. Otto ist auch so ein Name.'],
+    kind: ['Ich bin {n}. Rückwärts auch. Probier mal.', 'Ich darf heute eine Frage beantworten. Das war sie.'],
+    volk: ['Wir sind die Gerechten. Bei uns bekommt jeder gleich viel. Im Moment ist es gleich wenig.', 'Jeder kommt einmal dran. Dann fängt es von vorn an, nur andersherum.'],
+    essen: ['Jeder ein halbes Stück Zucker. Wer zwei hatte, sieht einen Tag lang zu.'],
+    wetter: ['Heute ist das Wetter dran, das niemand bestellt hat. Irgendwann muss es ja mal.'],
+    himmel: ['Links so viele Sterne wie rechts. Ich habe eine Nacht lang gezählt. Es fehlt einer, und wir wissen, wer ihn hat.'],
+    sinn: ['Am Ende muss es aufgehen. Dafür sterben wir ja auch der Reihe nach.'],
+    glueck: ['Genau zur Hälfte. Mehr wäre den anderen gegenüber nicht richtig.'],
+    glaube: ['Ich glaube genau so viel, wie ich zweifle. Es steht unentschieden, seit ich denken kann.'],
+    traum: ['Träumen darf ich jede siebte Nacht. Heute träumt meine Nachbarin. Sie erzählt es mir dann, das gleicht es aus.'],
+    tod: ['Der Tod nimmt jeden genau einmal. Er ist der Einzige, der sich an die Liste hält.'],
+    liebe: ['Ich war schon einmal verliebt. Damit bin ich durch.'],
+    regent: ['Der Uhu {g}. Er sieht nach links, er sieht nach rechts. Mehr verlangen wir von niemandem.'],
+    meer: ['Das Meer gibt etwas und nimmt etwas. Wir führen darüber Buch. Es schuldet uns elf Boote.'],
+    abschied: ['Nebel, Leben. Das sagt man hier zum Abschied. Es stimmt auch rückwärts.', 'Geh nur. Dann ist wieder Platz für jemanden, der kommt.'],
+    wieder: ['Du warst schon dran. Aber gut, dann fehlt morgen eben ein anderer.']
+  };
+  // Das Wahrzeichen jeder Insel: Name, Knopf, was dort zu lesen steht
+  V[2].mal = ['Der Krater', 'In den Krater schauen', 'Unten brodelt der Vermieter. Am Rand steht eine Reihe Kessel, frisch gestimmt, mit Schleife. Die Miete für {m}. Einer fehlt.'];
+  V[3].mal = ['Das pünktliche Schiff', 'Schiff im Eis ansehen', 'Es sollte um vier ablegen und wollte niemanden warten lassen. Um fünf vor vier fror es ein. An Bord steht noch eine Kanne Tee. Auf dem Zettel daneben: „Bitte bedienen Sie sich, wir sind gleich zurück.“'];
+  V[4].mal = ['Der Leuchtturm', 'Leuchtturm ansehen', 'Er leuchtet jede Nacht, und nie hat ihn jemand gesehen. Der Wärter sagt, das sei nicht der Punkt. Welcher Punkt es ist, sagt er auch, aber sehr leise.'];
+  V[5].mal = ['Der Beweis', 'Beweis ansehen', 'Drei Balken, die nicht zusammenpassen und trotzdem stehen. Auf einem Schild: „Hiermit bewiesen.“ Darunter, in einer anderen Handschrift: „Was?“ Darunter: „Ebendies.“'];
+  V[6].mal = ['Die Tür', 'Tür ohne Haus ansehen', 'Eine Tür, ringsum kein Haus. Sie ist weder offen noch zu. Man sagt, das Haus sei noch nicht so weit. Man sagt auch, es sei gerade erst gegangen.'];
+  V[7].mal = ['Die beiden Säulen', 'Säule ansehen', 'Links eine Säule, rechts dieselbe noch einmal. Als an der linken ein Stück abbrach, hat man an der rechten eins abgeschlagen. Beide Stücke liegen in einer Kiste. In zwei Kisten.'];
+  V[0].meer = ['Dahinter kommt noch mehr Meer, hat mein Vater gesagt. Er ist dann nachsehen gefahren.', 'Die Welt hört am Horizont auf. Das sieht man doch.']; V[1].meer = ['Das Meer ist das Einzige, was nachts nicht leiser wird. Wir haben ihm geschrieben.'];
+}
 if (typeof module !== 'undefined') module.exports = Voelker;
