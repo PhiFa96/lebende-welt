@@ -156,14 +156,15 @@ const Song = (() => {
     zieren(v, k, R) { const e = last(v); let n = 0; for (let t = 0; t < 14 && n < 2; t++) { const a = all(v).filter(q => isN(q.x) && !q.x[2] && q.x !== e.x && q.x[1] >= 4 && v.n[q.b].length < (k ? 5 : 6)); if (!a.length) break; const q = any(R, a), b = v.n[q.b], [d, l] = q.x, nx = b[q.j + 1], up = nx && nx[0] !== null && nx[0] < d ? 1 : any(R, [1, 1, -1]); if (nx && nx[0] !== null && Math.abs(nx[0] - d) === 2) b.splice(q.j, 1, [d, l - 2], [(d + nx[0]) / 2, 2]); else if (!k && l === 4) b.splice(q.j, 1, [d, 2], [clamp(d + up, LO(k), HI(k)), 1], [d, 1]); else b.splice(q.j, 1, [d, l - 2], [clamp(d + (k ? up * 2 : up), LO(k), HI(k)), 2]); n++; } return n > 0; },
     weglassen(v, k, R) { if (count(v) < (k ? 9 : 18)) return false; let n = 0; for (let t = 0; t < 14 && n < 2; t++) { const i = Math.floor(R() * v.n.length), b = v.n[i]; if (b.length < 3) continue; const j = 1 + Math.floor(R() * (b.length - 1)); if (!isN(b[j]) || !isN(b[j - 1]) || b[j][2] || (i === v.n.length - 1 && j === b.length - 1)) continue; const l = b[j - 1][1] + b[j][1]; if (![2, 4, 6, 8, 12].includes(l) || strength(v.b, sum(b.slice(0, j))) > 1) continue; b[j - 1][1] = l; b.splice(j, 1); n++; } return n > 0; },
     fremderSchluss(v, k, R, o) { const s = o.from && cur(o.from); if (!s) return; refit(v.n.slice(-2), s.n.slice(-2).flat()); tidy(v, k); home(v, k); },
-    tausch(v, k, R, o) { const s = o.from && cur(o.from), t = v.n.length > 6 ? 5 : 2; if (!s) return; const own = JSON.stringify(v.n[t]), rich = s.n.slice().sort((a, b) => new Set(b.map(x => x[0])).size - new Set(a.map(x => x[0])).size); refit([v.n[t]], rich[0]); if (JSON.stringify(v.n[t]) === own) refit([v.n[t]], rich[1]); tidy(v, k); }
+    tausch(v, k, R, o) { const s = o.from && cur(o.from), t = v.n.length > 6 ? 5 : 2; if (!s) return; const own = JSON.stringify(v.n[t]), rich = s.n.slice().sort((a, b) => new Set(b.map(x => x[0])).size - new Set(a.map(x => x[0])).size); refit([v.n[t]], rich[0]); if (JSON.stringify(v.n[t]) === own) refit([v.n[t]], rich[1]); tidy(v, k); },
+    anfangvon(v, k, R, o) { const s = o.from && cur(o.from), h = v.n.length > 6 ? 2 : 1; if (!s) return false; refit(v.n.slice(0, h), s.n.slice(0, Math.max(1, Math.round(s.n.length / 4))).flat()); tidy(v, k); } // ein Anfang übers Meer, im eigenen Rhythmus
   };
 
   // Anlass → Werkzeuge, Merkmale. Merkmale: K Fanfare, Z Tier, G heilig, M Marsch, T Trauer, F fröhlich
   const DO = {
     streit: [['umkehren']], traum: [['rueckwaerts', 'langsam']], sturm: [['wellen']], tod: [['pause', 'dunkler'], 'T'], licht: [['heller', 'gewohnt'], '-T'], luecke: [['klatschen']], fremder: [['fremd']], koenig: [['fanfare'], 'K'], topf: [['anfang'], '-K'], tier: [['tier'], 'Z'],
     glaube: [['amen'], 'G'], spaltung: [['schluss']], hochzeit: [[]], zwei: [['heller']], krieg: [['marsch', 'dunkler'], 'M'], frieden: [['heller', 'langsam'], '-M'], ernte: [['rund', 'heller'], 'F'], dunkel: [['dunkler']], strandgut: [['oktave']], versungen: [['schieben']], kinder: [['schnell', 'schieben']],
-    verloren: [['weglassen']], verziert: [['zieren']], hoch: [['hoch']], leer: [['fremderSchluss', 'dunkler']], not: [['langsam', 'dunkler']], zank: [['versetzen']], fest: [['heller', 'schnell'], 'F'], markt: [['tausch']], tor: [['tiefer', 'schieben']] };
+    verloren: [['weglassen']], verziert: [['zieren']], hoch: [['hoch']], leer: [['fremderSchluss', 'dunkler']], not: [['langsam', 'dunkler']], zank: [['versetzen']], fest: [['heller', 'schnell'], 'F'], markt: [['tausch']], tor: [['tiefer', 'schieben']], schiff: [['anfangvon']] };
 
   const TEXT = [{ // Strandleute: Volksliedstrophe, vier Zeilen
     erst: [['Am ersten Abend am Strand gesungen. Das Lied war das Einzige, was trocken geblieben war.'], ['Wir kamen mit der Zuversicht,|die Zuversicht ging unter.|Den Käpten, den vermisst man nicht,|den Käse schon, mitunter.']],
@@ -202,7 +203,10 @@ const Song = (() => {
     zank: [['Die Familien {a} und {b} fangen aus Prinzip nicht mehr gleichzeitig an. Das hört man.'], ['Zwei Häuser reden nicht mehr viel,|man weiß nicht mehr, weswegen.|Sie schweigen um die Wette jetzt,|das Dorf ist sehr dagegen.', 'Der eine singt, der andre nicht,|so geht es jetzt seit Jahren.|Wer angefangen hat damit,|das war nicht zu erfahren.']],
     fest: [['Vom gemeinsamen Fest ist ein Stück hängen geblieben. Es ist fröhlicher als der Rest.'], ['Die einen kamen viel zu früh,|die andern viel zu spät.|Dazwischen lag ein Augenblick,|um den sich alles dreht.']],
     markt: [['Ein Takt wurde auf dem Dämmerungsmarkt eingetauscht, gegen einen Hering.'], ['Ein Hering für ein Kerzenlicht,|so wird bei uns gehandelt.|Wer wen betrügt, das weiß man nicht,|das hat sich oft gewandelt.']],
-    tor: [['Seit die Schummerlinge da sind, singt man abends leiser. Man hat es jedenfalls vor.'], ['Im Berg ging eine Türe auf,|da kamen Leute raus.|Sie baten uns, ganz still zu sein.|Wir hielten’s zwei Tage aus.']]
+    tor: [['Seit die Schummerlinge da sind, singt man abends leiser. Man hat es jedenfalls vor.'], ['Im Berg ging eine Türe auf,|da kamen Leute raus.|Sie baten uns, ganz still zu sein.|Wir hielten’s zwei Tage aus.']],
+    schiff: [['Ein Schiff aus {o} brachte einen Anfang mit. Den eigenen hat man in eine Schublade gelegt, falls jemand fragt.', 'Die Leute aus {o} sangen beim Anlegen. Seitdem fängt das Lied so an und geht dann normal weiter.'], ['Aus {o} kam ein Boot vorbei,|das hatte nichts geladen|als eine halbe Melodei|und einen nassen Faden.', 'Ein Schiff legt an, man singt an Bord,|es klingt ein bisschen schräg.|Wir singen’s nach in einem fort|und stehen gern im Weg.']],
+    uebersee: [['Es kam mit dem Schiff aus {o}, zwischen zwei Kisten. Auf dem Frachtbrief stand: ein Lied, gebraucht.', 'In {o} singt man es mit Tönen, die es hier nicht gibt. Man hat die nächstbesten genommen.'], ['Das Lied hat eine Fahrt gemacht|und kam ganz anders wieder.|Es hat drei Töne mitgebracht|und legte vier dort nieder.']],
+    heim: [['Das Lied war lange fort und kam mit dem Schiff aus {o} zurück. Man erkennt es am Gang.'], ['Es ging als junges Lied aufs Meer|und kam als altes wieder.|Es hinkt ein wenig, bitte sehr,|dafür kennt’s fremde Lieder.']]
   }, { // Schummerlinge: drei Zeilen, kein Reim, viel Platz
     erst: [['Aus dem Berg mitgebracht. Dort dauert eine Strophe zwölf Jahre, hier hat man gekürzt.'], ['Tropf.|Lange nichts.|Tropf. Das war die erste Strophe.']],
     alt: [['So lange man denken kann, klingt der Berg so.'], ['Tropf.|Lange nichts.|Tropf. Das war die erste Strophe.']],
@@ -240,7 +244,10 @@ const Song = (() => {
     zank: [['Die Familien {a} und {b} fangen nicht mehr gleichzeitig an. Das hört man.'], ['Zwei Familien schweigen sich an.|Bei uns merkt man das erst|nach vier Jahren.', 'Zwei Familien.|Eine Kerze.|Jede bläst.']],
     fest: [['Vom gemeinsamen Fest ist ein Stück hängen geblieben. Es ist fröhlicher als der Rest.'], ['Wir haben gelacht.|Laut.|Es tut uns leid.']],
     markt: [['Ein Takt wurde auf dem Dämmerungsmarkt eingetauscht, gegen drei Kerzen.'], ['Ein Hering, eine Kerze.|Der Hering leuchtet nicht.|Wir haben es niemandem gesagt.']],
-    tor: [['Seit draußen Leute wohnen, singt man noch leiser.'], ['Die Tür geht auf.|Draußen ist sehr viel draußen.|Wir hätten klopfen sollen.']]
+    tor: [['Seit draußen Leute wohnen, singt man noch leiser.'], ['Die Tür geht auf.|Draußen ist sehr viel draußen.|Wir hätten klopfen sollen.']],
+    schiff: [['Ein Schiff aus {o} brachte einen Ton mit. Man hat ihn gewaschen und an den Anfang gestellt.'], ['Ein Schiff legt an.|Jemand singt.|Wir haben nicht geschlafen. Wir haben zugehört.']],
+    uebersee: [['Aus {o}, mit dem Schiff. Man hat es im Dunkeln ausgepackt, damit es sich nicht erschreckt.'], ['Es kam übers Wasser.|Es tropft noch.|Wir lassen es liegen und summen.']],
+    heim: [['Es war fort und kam aus {o} zurück. Es ist leiser geworden, das gefällt allen.'], ['Es war weg.|Es ist wieder da.|Es riecht nach woanders.']]
   }];
   const PRON = { m: { er: 'er', Er: 'Er', ihm: 'ihm', ihn: 'ihn', seinen: 'seinen' }, f: { er: 'sie', Er: 'Sie', ihm: 'ihr', ihn: 'sie', seinen: 'ihren' } };
   function words(k, kind, R, o, mu) { // Grund und Strophe; was das Dorf schon singt, kommt möglichst nicht noch einmal
@@ -251,7 +258,7 @@ const Song = (() => {
   // Stille Post mit dem Text aus der Flasche: Jedes Mal wird ein Wort falsch verstanden
   const VERHOERT = 'Liebe:Rübe Herz:Scherz Scherz:Sterz Nacht:Fracht Fracht:Tracht Licht:Gedicht Stern:Kern Sterne:Laterne Himmel:Schimmel Mond:Mohn Meer:Teer Meere:Beere Wind:Rind Haus:Maus Maus:Laus Welt:Geld Geld:Zelt Zeit:Kleid Traum:Baum Baum:Schaum Träume:Bäume Sonne:Tonne Tonne:Nonne Wald:Spalt Schnee:See See:Klee Klee:Tee Regen:Segen Tod:Brot Brot:Boot Blume:Krume Blumen:Krumen Seele:Kehle Kehle:Stelle Hand:Sand Sand:Wand Hände:Wände Berg:Zwerg Feuer:Steuer Engel:Bengel König:Honig Freude:Kreide Fluss:Kuss Kuss:Nuss Tränen:Zähnen Leben:Reben Lied:Glied Stein:Schwein Wein:Stein Tal:Schal Ruhe:Truhe Truhe:Schuhe Mut:Hut Hut:Huhn Glück:Stück Weg:Steg Steg:Speck Ferne:Laterne Morgen:Sorgen Sorgen:Orgel Abend:Raben Land:Sand Stadt:Salat Wasser:Fass Insel:Pinsel Flasche:Tasche Tasche:Asche Winter:Splitter Frühling:Frühstück Sommer:Kummer Kummer:Hummer Stille:Brille Brille:Rille Engeln:Bengeln Augen:Tauben Wolken:Molke Kind:Rind Mutter:Butter Vater:Kater Kater:Krater allein:zu klein schlafen:strafen weinen:meinen singen:springen springen:schwimmen gehen:drehen lieben:schieben fliegen:biegen träumen:räumen leise:Meise weit:breit still:Dill'.split(/ (?=[^ ]+:)/).map(x => x.split(':'));
   function verhoert(t, R) { const c = VERHOERT.map(([a, b]) => [new RegExp('(^|[^\\p{L}])' + a + '(?=$|[^\\p{L}])', 'u'), b]).filter(([re]) => re.test(t)); if (!c.length) return t; const [re, b] = any(R, c); return t.replace(re, '$1' + b); }
-  const GESUNGEN = new Set(['versungen', 'kinder', 'verloren', 'verziert', 'hoch', 'zank', 'fest', 'markt', 'hochzeit', 'spaltung', 'eng', 'ohrwurm', 'geerbt', 'wieder']); // hier ändert sich das Lied, nicht das Leben
+  const GESUNGEN = new Set(['versungen', 'kinder', 'verloren', 'verziert', 'hoch', 'zank', 'fest', 'markt', 'hochzeit', 'spaltung', 'eng', 'ohrwurm', 'geerbt', 'wieder', 'schiff', 'uebersee', 'heim']); // hier ändert sich das Lied, nicht das Leben
 
   // ---------- Öffentlich: Lied beginnen, vererben, verändern ----------
   const MAXV = 10;
@@ -264,7 +271,7 @@ const Song = (() => {
     mu.r = k ? (o.r ?? Math.floor(R() * 3)) : seat(R, v.m); mu.h.push({ y, ...words(k, kind, R, o), ...v, f: '' }); return mu;
   }
   function change(mu, kind, seed, y, o = {}) { // hängt eine neue Fassung an
-    if (mu.k > 1) return fern().change(mu, kind, seed, y, o);
+    if (mu.k > 1) return fern().change(mu, kind, seed, y, o); if (o.from && o.from.k > 1) o = { ...o, from: fern().heim(o.from, mu.k) };
     const R = rng(seed), k = mu.k, fl = mu.fl, old = fl ? zeichenlos(copy(cur(mu))) : cur(mu), v = copy(old); weit = fl ? 2 : 0; delete v.c; delete v.t; v.y = y; v.f = (v.f || '').replace(y - old.y > 3 || kind !== 'tod' ? /[TF]/g : /[F]/g, '');
     const [ops, flag] = k && kind === 'dunkel' ? [['heller', 'schnell'], 'F'] : DO[kind]; let ok = ops.length === 0, m0 = v.m; for (const p of ops) if (OP[p](v, k, R, o, mu) !== false) ok = true; if (!ok) return null; if (fl) { zeichenlos(v); if (!k) { sauber(v, m0); tidy(v, k); } } if (k) rein(v);
     if (flag) v.f = flag[0] === '-' ? v.f.replace(flag[1], '') : v.f.includes(flag) ? v.f : v.f + flag;
@@ -292,7 +299,7 @@ const Song = (() => {
   function bergwaerts(d, f, m, un) { const c = pitch({ k: 0 }, m, d) + (f === '+' ? 100 : f === '-' ? -100 : 0); let best = 0, bc = 1e9; for (let i = -8; i < 17; i++) { const e = Math.abs(pitch({ k: 1 }, un, i) - c); if (e < bc) { bc = e; best = i; } } return [best, bc]; }
   // Ein Dorf übernimmt das Flaschenlied eines anderen, wenn nötig über die Grenze der Völker hinweg. own: das Lied, das es bisher sang
   function abschauen(from, own, kind, seed, y, o) {
-    if (own.k > 1) return fern().abschauen(from, own, kind, seed, y, o);
+    if (own.k > 1) return fern().abschauen(from, own, kind, seed, y, o); if (from.k > 1) from = { ...fern().heim(from, own.k), k: own.k, ...(from.fl ? { fl: from.fl } : {}), ...(from.txt ? { txt: from.txt } : {}) };
     const R = rng(seed), k = own.k, v = copy(cur(from)), treu = kind === 'wieder' && from.k === k; delete v.c; delete v.t; if (!treu) zeichenlos(v); weit = 2;
     if (from.k !== k) { const m = v.m; v.m = k ? (m > 2 ? 1 : 0) : (m ? 4 : 2); for (const b of [v.u || [], ...v.n]) for (const x of b) { if (x[0] === null) continue; if (k) x[0] = bergwaerts(x[0], x[2], m, v.m)[0]; if (x[2] === '+' || x[2] === '-') x[2] = ''; } tidy(v, k); }
     const mu = { k, r: k ? own.r : treu ? from.r : seat(R, v.m), i: own.i, fl: from.fl, ...(from.txt ? { txt: from.txt } : {}), h: [] }; if (!treu) any(R, [OP.schieben, OP.zieren, OP.schieben])(v, k, R, o, mu); if (k) rein(v); v.f = (v.f || '').replace(/[KZTF]/g, '');
@@ -400,7 +407,7 @@ const Song = (() => {
         voice(0, lead, 1);
         if (F.includes('K') && !soft) v.n[0].forEach((x, j) => isN(x) && put(at(s, 0, sum(v.n[0].slice(0, j))), x[1], note(x) - 12, .4, 'horn', 'horn'));
         if (s === 0 || soft) v.n.forEach((b, i) => { const r = b[b.length - 1], z = b.filter(isN).slice(-2); if (r[0] !== null || r[2] || r[1] < 6 || !z.length) return; const a = M.bar - r[1]; z.forEach((x, n) => put(at(s, i, a + n * 2 + 1), 3, note(x), .2 - n * .04, two, 'echo')); }); // der Berg antwortet
-        if (s >= 1 && !soft) voice(M.bar, mu.g && !mu.g.k ? 'zieh' : mu.g ? KEY[1][mu.g.i] : two, .42, 'echo', mu.g && !mu.g.k ? -12 : 0);
+        if (s >= 1 && !soft) voice(M.bar, mu.g && !mu.g.k ? 'zieh' : mu.g ? KEY[mu.g.k][mu.g.i] : two, .42, 'echo', mu.g && !mu.g.k ? -12 : 0);
         if (s >= 2 && !soft) voice(M.bar * 2, third, .3, 'echo', third === 'horn' || third === 'berg' ? -12 : 0);
         if (F.includes('F') && s === N - 1) v.n.forEach((b, i) => [0, 2, 4, 7].forEach((d, n) => put(at(s, i, n * 2), 6, P + pitch(mu, v.m, d) / 100 + 12, .14, 'glas', 'echo')));
         if (war && !soft) for (let b = 0; b < L; b++) M.grp.reduce((p, g, n) => { put(at(s, b, p), 2, n ? 45 : 40, n ? .28 : .5, 'trommel', 'x'); return p + g; }, 0);
@@ -415,6 +422,6 @@ const Song = (() => {
   const keyName = (mu, v) => mu.k > 1 ? fern().keyName(mu, v) : mu.k ? (v.m ? 'Untertonreihe' : 'Obertonreihe') + ' auf ' + ['G', 'A', 'F'][mu.r % 3] : (n => v.m === 1 ? n + '-Dur' : v.m === 4 ? n[0].toLowerCase() + n.slice(1) + '-Moll' : n + '-' + MODE[v.m].n)(wurzel(mu, v).n);
 
   const lib = { path, table, any, wpick, copy, clamp, rein, tidy, home, seat, refit, sauber };
-  return { lib, zeilen: k => k > 1 ? fern().zeilen(k) : k ? 3 : 4, OVN: [8, 9, 10, 11, 12, 13, 14], UNN: [16, 14, 13, 12, 11, 10, 9], underlay, harmonize, voicing, tri, perform, keyName, wurzel, isN, rng, mod, first, change, inherit, flasche, abschauen, bergwaerts, haelt, zaehler, sum, cur, pitch, tonic, strength, gaps, MODE, ROOT, MET, INS, KEY, TEXT, DO, OP, OVER, UNDER };
+  return { lib, zeilen: k => k > 1 ? fern().zeilen(k) : k ? 3 : 4, OVN: [8, 9, 10, 11, 12, 13, 14], UNN: [16, 14, 13, 12, 11, 10, 9], underlay, harmonize, voicing, tri, perform, keyName, wurzel, isN, rng, mod, first, change, inherit, flasche, abschauen, verhoert, bergwaerts, haelt, zaehler, sum, cur, pitch, tonic, strength, gaps, MODE, ROOT, MET, INS, KEY, TEXT, DO, OP, OVER, UNDER };
 })();
 if (typeof module !== 'undefined') module.exports = Song;

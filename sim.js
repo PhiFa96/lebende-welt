@@ -213,9 +213,17 @@ const Sim = ((Song, VO) => {
       s => `${s.h.n} kam übers Wasser, zu Fuß und ohne nass zu werden. Von den ${num(s.n)} Fragen hat eine bis heute niemand verstanden.`,
       s => `${s.h.n} wird nie älter. Alle paar Menschenleben steht ${s.h.n} am Strand und fragt, ob wir noch da sind.`,
       s => `Im Himmel wohnt ${s.h.n} und schaut uns zu. Bei Nebel ist ${s.h.n} kurz weg, etwas zu essen holen.`,
-      s => `Wir sind eine Geschichte, die ${s.h.n} sich erzählt. Nach der letzten Frage wird das Buch zugeklappt. Es fehlen noch ${num(s.n)}.`]
+      s => `Wir sind eine Geschichte, die ${s.h.n} sich erzählt. Nach der letzten Frage wird das Buch zugeklappt. Es fehlen noch ${num(s.n)}.`],
+    seefahrt: [ // i ist die Insel, die gefunden wurde
+      s => `${s.h.n} fuhr mit einem kleinen Boot übers Meer und fand ${s.i}.`,
+      s => `${s.h.n} ruderte ${num(s.n)} Tage, ohne zu essen, und kam in ${s.i} dicker an als vorher.`,
+      s => `${s.h.n} überredete einen Wal zu der Fahrt nach ${s.i}. Der Wal spricht seit ${num(s.n)} Jahren von nichts anderem.`,
+      s => `${s.h.n} zog ${s.i} an ${num(s.n)} Seilen näher heran. Deshalb ist das Meer dazwischen so faltig.`,
+      s => `${s.h.n} ging zu Fuß nach ${s.i}. Das Meer machte Platz und hat sich seitdem ${num(s.n)} Mal beschwert.`,
+      s => `${s.h.n} hat das Meer erfunden, um irgendwo hinfahren zu können. ${s.i} war der erste Fehler.`]
   };
   const CUSTOM = {
+    seefahrt: ['Wer verreist, nimmt einen Stein mit und bringt zwei zurück, damit die Insel nicht leichter wird.', 'Boote besteigt man rückwärts. Dann geht das Heimkommen von selbst.', 'Jeden Abend winkt jemand am Strand, auch wenn kein Schiff da ist.'],
     sturm: ['Bei Wind grüßt man die Wolken mit Namen.', 'Wer niest, muss sich beim Meer entschuldigen.', 'Jedes Dach bekommt zum Geburtstag einen neuen Nagel.'],
     objekt: [s => `Einmal im Jahr wird ${obj(s.o, 'n')} gewaschen und um Verzeihung gebeten.`, s => `Vor wichtigen Entscheidungen fragt man ${obj(s.o, 'a')}. Schweigen gilt als Ja.`, s => `Neugeborene werden ${obj(s.o, 'd')} vorgestellt.`],
     fremder: ['Am Strand steht immer ein Teller Suppe, falls jemand kommt.', 'Fremde werden erst umarmt und dann verhört.', 'Einmal im Jahr tun alle so, als wären sie gerade erst angekommen.'],
@@ -234,7 +242,7 @@ const Sim = ((Song, VO) => {
     besuch: ['Fragen beantwortet man mit Blick nach oben.', 'Am Strand liegt immer ein trockenes Paar Socken bereit.', s => `Vor dem Einschlafen wünscht man ${s.h.n} eine gute Nacht. Eine Antwort wird nicht erwartet.`, 'Bei klarem Himmel zieht man sich ordentlich an.']
   };
   const CULT = {
-    sturm: 'Die Windhörigen', fremder: 'Die Suppenbrüder und Suppenschwestern', tod: 'Die Wartenden', liebe: 'Die Unzertrennlichen', streit: 'Die Rechthaber', gruendung: 'Die Einschuhigen', finsternis: 'Die Laternenträger', ernte: 'Der Orden vom Großen Kürbis', traum: 'Die Leisen', flasche: 'Die Flaschenleser', tor: 'Die Anklopfer', laut: 'Die Ohrenzuhalter', daemmer: 'Die Zwielichtigen', weckruf: 'Der Orden vom Stillen Hahn', besuch: 'Die Beobachteten'
+    seefahrt: 'Die Hinausgefahrenen', sturm: 'Die Windhörigen', fremder: 'Die Suppenbrüder und Suppenschwestern', tod: 'Die Wartenden', liebe: 'Die Unzertrennlichen', streit: 'Die Rechthaber', gruendung: 'Die Einschuhigen', finsternis: 'Die Laternenträger', ernte: 'Der Orden vom Großen Kürbis', traum: 'Die Leisen', flasche: 'Die Flaschenleser', tor: 'Die Anklopfer', laut: 'Die Ohrenzuhalter', daemmer: 'Die Zwielichtigen', weckruf: 'Der Orden vom Stillen Hahn', besuch: 'Die Beobachteten'
   };
   const SCHISM = ['ob man die Laterne links oder rechts trägt', 'ob beim Beten der Mund zu sein muss', 'ob die Legende im Herbst oder im Spätherbst spielt', 'wer den Schlüssel zum Vorratsschrank hat', 'ob man an Feiertagen Socken tragen darf', 'wie viele Strophen das Lied hat'];
 

@@ -195,8 +195,19 @@ const Fern = ((Song, Voelker) => {
     if (from.k !== k) for (const b of [v.u || [], ...v.n]) for (const x of b) if (isN(x)) { x[0] = nah(mu, v.m, Song.pitch(from, v0.m, x[0]) + (x[2] === '+' ? 100 : x[2] === '-' ? -100 : 0))[0]; if (x[2] === '+' || x[2] === '-') x.splice(2, 1); }
     tidy(v, k); v.s = Math.round(clamp(v.s, ...SYS[k].tempo)); if (v.u && v.u.length && k !== 3) { const z = v.n[v.n.length - 1], ul = sum(v.u); v.n.unshift([[null, MET[v.b].bar - ul], ...v.u]); if (sum(z) + ul <= MET[v.b].bar) z.push([null, ul]); v.u = []; } return v;
   }
+  // Der umgekehrte Weg: ein Lied von weit weg in den Ohren der Heimat. Gesucht ist die Kirchentonart (k 0) oder Naturtonreihe (k 1), die am wenigsten daran verbiegt.
+  // Die Dreizehner kennen keine Oktave, ihre Duodezime wird auf eine zusammengeschoben. Das Instrument bleibt fremd, die Stufen sind die eigenen
+  function heim(from, k) {
+    const s = cur(from), v = copy(s), eng = from.k === 5 ? 1200 / SYS[5].per : 1, tief = k ? -3 : -4, hoch = k ? 9 : 10, bars = [v.u || [], ...v.n], a = []; delete v.z; zeichenlos(v);
+    for (const b of bars) for (const x of b) if (isN(x)) a.push([x, (Song.pitch(from, s.m, x[0]) + (x[2] === '+' ? 100 : x[2] === '-' ? -100 : 0)) * eng, x[1]]);
+    let best = null; for (let m = 0; m < (k ? 2 : 6); m++) { let q = k ? 0 : Math.abs(m - 2.5) * .5; const d = a.map(([, c, l]) => { const [i, e] = nah({ k }, m, c); q += e * l / 100; return i; }); if (!best || q < best.q - 1e-6) best = { q, m, d }; }
+    a.forEach(([x], i) => { x[0] = best.d[i]; if (x[2] === '+' || x[2] === '-') x.splice(2, 1); }); v.m = best.m; v.f = ''; v.u = v.u || []; v.s = Math.round(clamp(v.s, 180, 420));
+    const schub = d => { while (d > hoch) d -= 7; while (d < tief) d += 7; return d; }, lage = d => { let lo = 1e9, hi = -1e9; for (const x of d) { lo = Math.min(lo, x); hi = Math.max(hi, x); } return hi <= hoch && lo >= tief; };
+    if (!lage(best.d)) { const t = [-7, 7, -14, 14].find(t => lage(best.d.map(d => d + t))); a.forEach(([x]) => { x[0] = t === undefined ? schub(x[0]) : x[0] + t; }); } // lieber alles eine Oktave versetzen als die Linie knicken
+    return { k: from.k, r: from.r, i: from.i, h: [v] };
+  }
   function flasche(k, v, seed, y, o) { const R = rng(seed), q = hinein({ k: 0, r: o.r ?? 0 }, v, k, R), w = words(k, 'flasche', R, { ...o, t: undefined }); return { k, r: Math.floor(R() * 12), i: o.i % 4, fl: o.fl, ...(o.t ? { txt: o.t } : {}), h: [{ y, ...w, ...(o.t && k !== 7 ? { t: o.t } : {}), n: q.n, u: q.u || [], ...(q.z ? { z: q.z } : {}), m: q.m, b: q.b, s: q.s, f: '' }] }; }
-  function abschauen(from, own, kind, seed, y, o) { const R = rng(seed), k = own.k, v = hinein(from, cur(from), k, R), mu = { k, r: own.r, i: own.i, ...(from.fl ? { fl: from.fl } : {}), h: [] }; if (k !== 7 && kind !== 'wieder') any(R, [OP.schieben, OP.zieren, OP.schieben])(v, k, R, o, mu); v.f = ''; mu.h.push({ ...v, y, ...words(k, kind, R, o) }); return mu; }
+  function abschauen(from, own, kind, seed, y, o) { const R = rng(seed), k = own.k, v = hinein(from, cur(from), k, R), mu = { k, r: own.r, i: own.i, ...(from.fl ? { fl: from.fl } : {}), ...(from.txt ? { txt: kind === 'wieder' ? from.txt : Song.verhoert(from.txt, R) } : {}), h: [] }; if (k !== 7 && kind !== 'wieder') any(R, [OP.schieben, OP.zieren, OP.schieben])(v, k, R, o, mu); v.f = ''; const w = words(k, kind, R, o); if (mu.txt && k !== 7) w.t = mu.txt; mu.h.push({ ...v, y, ...w }); return mu; }
 
   // ---------- Begleitung ----------
   // Fröstlinge: vierstimmiger Satz. Sucht zu jeder Harmonie die Lage mit der ruhigsten Stimmführung, ohne Quint- und Oktavparallelen
@@ -317,6 +328,6 @@ const Fern = ((Song, Voelker) => {
     return { base: okt(1), span: 7, map: [0, 0, 1, 2, 2, 3, 3, 4, 5, 5, 6, 6], chrom: [0, 1, 0, 0, 1, 0, 1, 0, -1, 0, 0, 1], nr: v.z ? 1 : 0, fuss: 'Die Zahlen zählen mit: zwölf Töne, jeder genau einmal, dann die Umkehrung und danach alles von hinten.' };
   }
   const zeilen = k => k > 1 ? SYS[k].zeilen : k ? 3 : 4;
-  return { SYS, MT, DREI, STEP5, pitch, tonic, nah, first, change, inherit, flasche, abschauen, hinein, perform, keyName, stave, zeilen, consort, grund5, dreiklang, reihe, gerecht, bau, invent, OP, DO, tun, words, pc3 };
+  return { SYS, MT, DREI, STEP5, pitch, tonic, nah, first, change, inherit, flasche, abschauen, hinein, heim, perform, keyName, stave, zeilen, consort, grund5, dreiklang, reihe, gerecht, bau, invent, OP, DO, tun, words, pc3 };
 })(typeof module !== 'undefined' ? require('./song.js') : Song, typeof module !== 'undefined' ? require('./voelker.js') : Voelker);
 if (typeof module !== 'undefined') module.exports = Fern;
