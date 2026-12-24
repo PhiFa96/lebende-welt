@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Lebende Insel</title>
+<meta name="claude:search" content="Lebende Insel: eine kleine Welt, die ohne dich weiterlebt. Rund hundert Bewohner verlieben sich, streiten, gründen Dörfer und erzählen Legenden, die mit jeder Generation falscher werden. Nachts lebt ein zweites Volk aus dem Berg. Du bist das Schicksal, oder du gehst selbst an Land und redest mit den Leuten. Jedes Dorf hat ein Lied, ein Orchester spielt die Chronik als Sinfonie mit Partitur, und eigene Melodien treiben als Flaschenpost an. Göttersimulation in 3D, Komposition, MusicXML.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya+Sans:wght@400;500;700&family=Grenze+Gotisch:wght@500;700&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main>
+  <section id="scene" aria-label="Die Insel">
+    <canvas id="c" tabindex="0" aria-label="3D-Ansicht der Insel. Pfeiltasten verschieben, Plus und Minus zoomen."></canvas>
+    <div id="labels"></div>
+    <p id="bubble" hidden></p>
+    <div id="caption" role="status" hidden></div>
+    <div id="cam"><button id="zin" aria-label="Näher heran">+</button><button id="zout" aria-label="Weiter weg">−</button><button id="zall" aria-label="Ganze Insel zeigen"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg></button><button id="ton" aria-pressed="false" aria-label="Musik einschalten"><svg viewBox="0 0 24 24"><path d="M4 9.500v5h3.500L12 18.500v-13L7.500 9.500z" fill="currentColor"/><path class="an" d="M15.500 9a4.200 4.200 0 0 1 0 6M18 6.500a8 8 0 0 1 0 11"/><path class="aus" d="M16 9.500l5 5M21 9.500l-5 5"/></svg></button><button id="nacht" aria-label="Nacht werden lassen"><svg viewBox="0 0 24 24"><path class="mond" d="M19.500 14.500A8 8 0 1 1 9.500 4.500a6.500 6.500 0 0 0 10 10z"/><g class="sonne"><circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.600 5.600L7 7M17 17l1.400 1.400M18.400 5.600L17 7M7 17l-1.400 1.400"/></g></svg></button></div>
+    <div id="dock"><div class="az"><p id="aim"></p><button id="landen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 15h18l-3 5H6zM12 15V3l6 8h-6"/></svg>An Land gehen</button></div><div id="powers"></div></div>
+    <section id="land" aria-label="An Land" hidden>
+      <div id="lf" tabindex="0" role="group" aria-label="Blick über die Insel. W A S D oder Pfeiltasten laufen, E spricht an oder sieht nach."></div>
+      <div id="lo" aria-hidden="true"></div>
+      <p id="lb" hidden></p>
+      <div id="lt" role="status"></div>
+      <p id="ll" aria-hidden="true" hidden></p>
+      <div id="lk" aria-hidden="true"><i></i></div>
+      <button id="lzu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20V5M5.500 11.500L12 5l6.500 6.500"/></svg>Zurück in den Himmel</button>
+      <p id="lx" role="status" hidden></p>
+      <button id="ls" hidden>Überspringen</button>
+      <button id="la" hidden><span></span><kbd>E</kbd></button>
+      <div id="lr" role="dialog" aria-labelledby="rN" hidden>
+        <div class="rk"><span id="rF"></span><div><h3 id="rN"></h3><p id="rJ"></p></div><button id="rzu" aria-label="Gespräch beenden"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+        <div id="rV" tabindex="0" role="group" aria-label="Gespräch"></div>
+        <p id="rS" role="status" class="unsicht"></p>
+        <div id="rC"></div>
+        <form id="rE"><input id="rT" maxlength="240" autocomplete="off" enterkeyhint="send" aria-label="Eigene Frage" placeholder="Frag, was du willst"><button class="go">Fragen</button></form>
+        <div id="rO"></div>
+      </div>
+    </section>
+    <div id="kv" aria-hidden="true"><i></i><i></i></div>
+    <div id="kk" role="status" hidden></div>
+    <div id="kt" hidden></div>
+  </section>
+  <aside>
+    <header>
+      <h1 id="name">Insel</h1>
+      <p id="when">Die Insel taucht auf …</p>
+      <div id="speed" role="group" aria-label="Geschwindigkeit"></div>
+    </header>
+    <nav id="tabs" role="tablist" aria-label="Ansicht"></nav>
+    <div id="body" tabindex="-1"></div>
+    <footer><span id="saved"></span><button id="fresh">Neue Insel</button></footer>
+  </aside>
+  <section id="konzert" aria-label="Konzert">
+    <div class="kh"><h2 id="kT"></h2><p id="kU"></p><button id="kzu">Zur Insel</button></div>
+    <div class="kr" role="tablist" aria-label="Mitlesen"><button id="kRh" role="tab" aria-selected="true" aria-controls="kB">Programm</button><button id="kRn" role="tab" aria-selected="false" aria-controls="kN">Partitur</button></div>
+    <div id="kB" tabindex="-1"></div>
+    <div id="kN">
+      <p id="kC"></p>
+      <div id="kNh" tabindex="0" role="group" aria-label="Orchesterpartitur. Tippe auf einen Takt, um ihn zu hören."></div>
+      <p id="kNs" role="status" hidden></p>
+      <div class="kn"><button id="kNz" aria-label="Seite zurück">‹</button><span id="kNn"></span><button id="kNv" aria-label="Seite vor">›</button><button id="kNk" aria-label="Noten kleiner">−</button><button id="kNg" aria-label="Noten größer">+</button></div>
+    </div>
+    <div class="kl">
+      <p id="kX" role="status"></p>
+      <div class="ks"><span id="kZ">0:00</span><div class="kb"><div id="kM" aria-hidden="true"></div><input type="range" id="kS" min="0" max="1000" value="0" aria-label="Stelle im Satz"></div><span id="kE">0:00</span></div>
+      <div class="kp"><button id="kV" aria-label="Voriger Satz"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 5.500v13L8.500 12zM6 5.500v13" fill="currentColor"/></svg></button><button id="kP" aria-label="Spielen"></button><button id="kW" aria-label="Nächster Satz"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 5.500v13L15.500 12zM18 5.500v13" fill="currentColor"/></svg></button></div>
+    </div>
+  </section>
+</main>
+
+<dialog id="hello"><h2 id="helloT"></h2><div id="helloB"></div><div class="two"><button class="go" id="helloGo">Ankommen</button><button class="no" id="helloNo" hidden>Ohne Ton ankommen</button></div></dialog>
+
+<dialog id="dThing"><h2>Was liegt am Strand?</h2>
+  <button id="mitPost" class="post"><b>Eine Flasche mit deiner Melodie</b><small>Ein Dorf macht sie zu seinem Lied</small></button>
+  <div id="things" class="opts"></div>
+  <form id="own"><label for="ownN">Oder etwas Eigenes</label><div class="row"><select id="ownG" aria-label="Artikel"><option value="m">ein (der)</option><option value="f">eine (die)</option><option value="n">ein (das)</option></select><input id="ownN" maxlength="28" autocomplete="off" placeholder="Toaster"><button class="go">Hinlegen</button></div></form>
+  <button class="no" data-close>Doch nichts</button></dialog>
+
+<dialog id="dFlasche" class="weit" aria-label="Flaschenpost"></dialog>
+
+<dialog id="dDream"><h2>Wer soll träumen?</h2>
+  <label for="who">Aus dem Dorf im Blick</label><select id="who"></select>
+  <div id="dreams" class="opts"></div>
+  <button class="no" data-close>Schlafen lassen</button></dialog>
+
+<dialog id="dLand"><h2>An Land gehen</h2><p>Zusehen ändert nichts. Wer aussteigt, kommt in der Geschichte vor: Die Leute merken sich deinen Besuch und erzählen ihn weiter, mit jeder Generation ein wenig falscher.</p>
+  <form id="landF"><label for="landN">Unter welchem Namen gehst du an Land?</label><input id="landN" maxlength="18" autocomplete="off" placeholder="Niemand"><button class="go">Ins Boot steigen</button></form>
+  <button class="no" data-close>Oben bleiben</button></dialog>
+
+<dialog id="dNew"><h2>Neue Insel</h2><p>Die jetzige Insel versinkt für immer, samt allen Bewohnern und Legenden.</p>
+  <form id="newF"><label for="newN">Name der neuen Insel</label><input id="newN" maxlength="18" autocomplete="off" placeholder="leer lassen für Zufall"><button class="go">Alte Insel versenken</button></form>
+  <button class="no" data-close>Behalten</button></dialog>
+
+<dialog id="dTwo"><h2>Zwei Inseln, ein Schicksal</h2><p id="twoT"></p>
+  <form method="dialog"><div class="opts"><button value="konto" id="twoA"></button><button value="hier" id="twoB"></button></div><button class="no" value="">Später entscheiden</button></form></dialog>
+
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js"></script>
+<script src="song.js"></script>
+<script src="flasche.js"></script>
+<script src="satz.js"></script>
+<script src="sim.js"></script>
+<script src="sinfonie.js"></script>
+<script src="saetze.js"></script>
+<script src="partitur.js"></script>
+<script src="orchester.js"></script>
+<script src="nah.js"></script>
+<script src="view.js"></script>
+<script src="score.js"></script>
+<script src="sound.js"></script>
+<script src="pult.js"></script>
+<script src="konzert.js"></script>
+<script src="post.js"></script>
+<script src="rede.js"></script>
+<script src="landgang.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

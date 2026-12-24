@@ -1,0 +1,12 @@
+# Zugangsdaten und Umgebungen
+.env
+.env.*
+*.pem
+*.key
+
+# Installiertes, Protokolle, Ausgaben der Prüfungen
+node_modules/
+__pycache__/
+*.log
+pruefung/ausgabe/
+.DS_Store
