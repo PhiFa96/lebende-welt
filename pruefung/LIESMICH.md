@@ -48,6 +48,8 @@ node pruefung/stand.js konzert 8501
 node pruefung/stand.js landgang 8502 390 844 777 handy .45
 ```
 
+Bilder vom offenen Meer: `node pruefung/stand.js hochsee PORT BREITE HÖHE TEIL`, Teil 0 zeigt das eigene Boot bei Tag, Nacht und Sturm, 1 und 2 die seltsamen Fundstellen, 3 die Inseln der fernen Völker am Horizont, 4 ihre Frachter. `node pruefung/stand.js schiffe PORT` stellt alle Boote nebeneinander.
+
 Noten und Klang der fernen Völker: `node pruefung/noten_bild.js PORT BREITE SEED` und `node pruefung/ton.js PORT lied VOLK SEED`, danach `python3 pruefung/pegel.py DATEI.wav` für Lautheit und Übersteuerung.
 
 ## Werkzeuge

@@ -97,7 +97,10 @@ const createFremd = ({ T, scene, Many, merge, box, cone, cyl, ico, lam, C, vc, g
     if (M && M.eis) s.eis = new Many(merge(M.eis), lam({ vertexColors: true, transparent: true, opacity: .46 }), 2, false); return s;
   });
   return {
-    stil, zeug: (a, j) => (ZEUG[a] || [])[j] || '', hut: a => hol('h' + a, () => viel(HUT[a](), 160, true)), hat: a => a > 1 && !!HUT[a],
+    stil, farbe: a => FARBE[a], zeug: (a, j) => (ZEUG[a] || [])[j] || '',
+    // Einzelteile für den Blick von See
+    haus: a => hol('H' + a, () => { const h = HAUS[a](); return { k: merge(h.k), d: merge(h.d), f: merge(h.f) }; }), baum: a => hol('B' + a, () => BAUM[a]().slice(0, 2).map(merge)), mal: a => MAL[a] ? hol('M' + a, () => ({ wo: MAL[a].wo, g: merge(MAL[a].k()) })) : null,
+    hut: a => hol('h' + a, () => viel(HUT[a](), 160, true)), hat: a => a > 1 && !!HUT[a],
     // Alle Hüte zum Neubefüllen vorbereiten und abschließen
     huete(f) { for (const [k, m] of fertig) if (k[0] === 'h') m[f](); },
     // Beim Wechsel der Insel verschwindet, was zur vorigen gehört
