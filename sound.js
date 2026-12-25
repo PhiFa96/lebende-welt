@@ -56,6 +56,8 @@ const orchestra = ctx => {
     maeh(t, d, m, v, to) { while (hz(m) > 520) m -= 12; const n = Math.max(.5, d), f = hz(m), g = gain(.55), a = gain(.45), l = ctx.createOscillator(); l.type = 'triangle'; l.frequency.setValueAtTime(7.5, t); l.frequency.linearRampToValueAtTime(10, t + n); l.connect(a); a.connect(g.gain); l.start(t); l.stop(t + n + .2); const e = env(t, .04, n * .8, n * .3, v * .19, g, .7); g.connect(filt('peaking', 1150, 1.6, filt('peaking', 2300, 1.8, filt('lowpass', 3600, .5, to), 9), 9)); const o = osc(t, t + n * 1.2, f, wave('maeh', [1, .8, .7, .6, .5, .4, .32, .25, .2, .14, .1, .08]), e); o.detune.setValueAtTime(160, t); o.detune.linearRampToValueAtTime(-90, t + n * 1.1); vib(o, t, t + n * 1.2, 8.7, 34, 0); },
     uhu(t, d, m, v, to) { while (hz(m) > 480) m -= 12; const f = hz(m), w = wave('uhu', [1, .09, .03]); for (const [x, n, b] of [[0, .16, .97], [.34, .1, 1], [.5, .1, 1], [.66, .42, .97]]) { const o = osc(t + x, t + x + n + .2, f, w, env(t + x, .05, n, .12, v * .42, to)); o.detune.setValueAtTime(-60, t + x); o.detune.linearRampToValueAtTime((b - 1) * 900, t + x + n); hiss(t + x, n + .05, 'bandpass', f * 1.4, 2, v * .03, to, .04); } },
     tropf(t, d, m, v, to) { const f = hz(m), o = osc(t, t + .2, f, 'sine', env(t, .002, .004, .11, v * .5, to)); o.frequency.setValueAtTime(f * .8, t); o.frequency.exponentialRampToValueAtTime(f * 1.5, t + .05); },
+    klavier(t, d, m, v, to) { // stand zu lange im Salzwasser: drei Saiten je Taste, und jede erinnert sich an eine andere Stimmung
+      const f = hz(m), n = Math.min(4.2, 2.6 * (300 / f) ** .5), l = filt('lowpass', Math.min(7000, f * (3.5 + v * 7)), .3, to), w = wave('klavier', [1, .52, .4, .26, .2, .12, .09, .06, .045, .03, .02]); l.frequency.setTargetAtTime(f * 2.2, t + .02, n * .3); const e = env(t, .003, .02, n, v * .15, l); [-9, 1, 13].forEach((c, i) => osc(t, t + n + .1, f, w, e, c + Math.sin(m * 3.7 + i * 2) * 5)); hiss(t, .03, 'bandpass', 1700, .8, v * .16, to); osc(t, t + .2, 92, 'sine', env(t, .002, .003, .1, v * .16, to)); },
     // Eine Silbe Gemurmel. o: y Vokal, h gehaucht 0–1, z Zischlaut davor, a und e Tonhöhe am Anfang und Ende in Cent
     silbe(t, d, m, v, to, o = {}) {
       const f = hz(m), y = VOWEL[o.y] ? o.y : 'a', h = o.h || 0, key = 'r' + y + Math.round(m * 2); if (h < .95) { if (!waves.has(key)) wave(key, sung(f, y)); const q = osc(t, t + d + .1, f, waves.get(key), env(t, .012, d * .72, .05, v * .34 * (1 - h), to, .75)); q.detune.setValueAtTime(o.a ?? 50, t); q.detune.linearRampToValueAtTime(o.e ?? -50, t + d); }
@@ -94,13 +96,13 @@ const createSound = () => {
 
   // ---------- Dirigent ----------
   function start(job) {
-    stop(cur ? 1.6 : 0); const P = Song.perform(job.mu, job.ver, { soft: job.soft, seed: job.seed || 0, pop: job.pop, temper: 0, nur: job.nur, hz: job.hz }), s = O.stage(job.mu.k, job.ort); if (job.ort && job.seite !== undefined && s.seite.pan) s.seite.pan.value = job.seite; s.gain.value = 0; s.gain.linearRampToValueAtTime(job.level, ctx.currentTime + .1);
+    stop(cur ? 1.6 : 0); const P = Song.perform(job.mu, job.ver, { soft: job.soft, seed: job.seed || 0, pop: job.pop, temper: 0, nur: job.nur, passes: job.passes, hz: job.hz }), s = O.stage(job.mu.k, job.ort); if (job.ort && job.seite !== undefined && s.seite.pan) s.seite.pan.value = job.seite; s.gain.value = 0; s.gain.linearRampToValueAtTime(job.level, ctx.currentTime + .1);
     cur = { job, P, s, t0: ctx.currentTime + (job.manual ? .18 : .5), i: 0, lead: P.ev.filter(e => e.a), li: -1 }; lastId = job.id; heard = [job.id, ...heard.filter(x => x !== job.id)].slice(0, 6); return cur;
   }
   function stop(fade = .8) { if (!cur) return; const { s } = cur, t = ctx.currentTime; s.gain.cancelScheduledValues(t); s.gain.setValueAtTime(s.gain.value, t); s.gain.linearRampToValueAtTime(0, t + Math.max(.03, fade)); setTimeout(() => { try { s.disconnect(); } catch { } }, fade * 1000 + 2500); cur = null; }
   function pump() { // etwas im Voraus einplanen, damit nichts stolpert
     if (!on || !cur || ctx.state !== 'running') return; const now = ctx.currentTime, { P, s, t0 } = cur;
-    while (cur.i < P.ev.length && P.ev[cur.i].t + t0 < now + .9) { const e = P.ev[cur.i++]; if (e.t + t0 > now - .1) O.play(e, e.t + t0, s); }
+    while (cur.i < P.ev.length && P.ev[cur.i].t + t0 < now + .9) { let e = P.ev[cur.i++]; if (e.t + t0 > now - .1) { if (cur.job.je && e.v > 0) e = cur.job.je(e, e.t + t0 - now); O.play(e, e.t + t0, s); } }
     if (now > t0 + P.len + (cur.job.mu.k ? 3.2 : 1.4)) { const m = cur.job.manual; rest = now + (m ? 14 : O.rand(6, 13)); const s0 = cur.s; setTimeout(() => { try { s0.disconnect(); } catch { } }, 4000); cur = null; }
   }
   // Was gerade klingt: für Notenbild, Strophe und Karte
@@ -176,8 +178,32 @@ const createSound = () => {
     if (!on || !amb) return; const t = ctx.currentTime, set = (g, v, k = .5) => g.gain.setTargetAtTime(v, t, k); set(amb.sea, s.meer); if (amb.ufer.pan) amb.ufer.pan.setTargetAtTime(s.seite || 0, t, .3); set(amb.wind, s.wind); set(amb.rain, s.regen); set(amb.night, s.nacht);
     if (t > amb.next && ctx.state === 'running') { amb.next = t + O.rand(8, 22); if (s.regen > .02) return; if (s.nacht < .2) gull(t + .1); else if (Math.random() < .5) O.I.uhu(t + .1, .4, 57 + Math.random() * 3, .5, O.gain(.22, O.cave)); }
   }
-  const himmel = () => { if (amb && amb.ufer.pan) amb.ufer.pan.setTargetAtTime(0, ctx.currentTime, .3); if (cur && cur.s.lp) stop(.8); if (ctx) rest = ctx.currentTime + 1.2; }, laut = (k, m = 60, v = .5, seite = 0) => { if (bereit() && O.I[k]) O.I[k](ctx.currentTime + .02, .5, m, v, seitlich(seite, nah())); };
+  const himmel = () => { if (amb && amb.ufer.pan) amb.ufer.pan.setTargetAtTime(0, ctx.currentTime, .3); if (cur && cur.s.lp) stop(.8); if (ctx) rest = ctx.currentTime + 1.2; }, laut = (k, m = 60, v = .5, seite = 0, d = .5) => { if (bereit() && O.I[k]) O.I[k](ctx.currentTime + .02, d, m, v, seitlich(seite, nah())); };
   const knarr = () => { if (!bereit()) return; const t = ctx.currentTime + .02, f = O.filt('bandpass', 520, 7, O.gain(.5, nah())), o = O.osc(t, t + .5, 62, 'sawtooth', O.env(t, .08, .3, .12, .3, f)); o.frequency.linearRampToValueAtTime(84, t + .22); o.frequency.linearRampToValueAtTime(58, t + .48); }, ruder = v => { if (!bereit()) return; const t = ctx.currentTime + .02; O.hiss(t, .5, 'bandpass', 620, .7, .2 * v, nah(), .12); O.hiss(t + .16, .6, 'bandpass', 1700, .7, .06 * v, nah(), .15); };
+
+  // ---------- Auf See ----------
+  // Der Wind im Tau hält den Grundton, während alles andere unterwegs verhandelt wird. m = 0: Flaute
+  let seil = null; function tau(m, lv = 1) {
+    if (!ctx) return; const t = ctx.currentTime; if (seil && (!m || Math.abs(seil.m - m) > .001)) { const s = seil; seil = null; s.g.gain.cancelScheduledValues(t); s.g.gain.setTargetAtTime(0, t, .7); setTimeout(() => { for (const x of s.q) try { x.stop(); x.disconnect(); } catch { } try { s.g.disconnect(); } catch { } }, 5000); } if (!m || !on) return;
+    if (!seil) { // Jeder Teilton atmet für sich: ein sehr schmaler Streifen Rauschen, dazu ein leiser Sinus
+      const f = O.hz(m), g = O.gain(0, O.master), q = [], Q = 70; g.connect(O.gain(.5, O.hall));
+      for (const [h, a, r] of [[1, 1, .061], [2, .7, .083], [3, .26, .109], [4, .36, .047], [6, .1, .13]]) { const z = O.gain(a, g), l = ctx.createOscillator(), n = ctx.createBufferSource(), o = ctx.createOscillator(), b = O.filt('bandpass', f * h, Q, O.gain(.034 / (.577 * Math.sqrt(f * h * 1.57 / Q / (ctx.sampleRate / 2))), z)); l.frequency.value = r; l.connect(O.gain(a * .5, z.gain)); n.buffer = O.noise; n.loop = true; n.connect(b); o.frequency.value = f * h; o.connect(O.gain(.016, z)); l.start(); n.start(0, Math.random() * 2); o.start(); q.push(l, n, o); }
+      seil = { m, g, q };
+    } seil.g.gain.setTargetAtTime(lv, t, 1.1);
+  }
+  // Was einem unterwegs begegnet, macht Geräusche: art wie in Meer.ZEICHEN, v Stärke nach Entfernung, seite −1 bis 1
+  const FUND = {
+    turm: (t, v, o) => O.I.glocke(t, 2, 45, v * .8, o), boje: (t, v, o) => O.I.glocke(t, .5, 69, v * .4, o), leucht: (t, v, o) => O.I.nebelhorn(t, 1.7, 41, v, o), loch: (t, v, o) => O.I.grollen(t, 2, 34, v * .7, o), ende: (t, v, o) => O.I.klick(t, .1, 84, v * .5, o), geist: (t, v, o, m, p) => { O.I.stimmen(t, 2.8, p - 12, v * .5, o, { y: 'u', n: 3 }); O.I.stimmen(t + .5, 2.5, p - 4.98, v * .4, o, { y: 'o', n: 2 }); }, // eine reine Quinte unter dem Kiel
+    tuer: (t, v, o) => { knarr(); [1.3, 1.52, 1.74].forEach(x => O.I.stein(t + x, .1, 50, v * .5, o)); }, einsam: (t, v, o) => { for (const [x, d, a] of [[0, .16, 1], [.13, .1, .6], [.24, .22, .8]]) O.hiss(t + x, d, 'highpass', 2600, .6, v * .16 * a, o, .02); }, bank: t => gull(t), fass: t => gull(t),
+    wal: (t, v, o) => { const e = O.env(t, .5, 2.4, .9, v * .42, o), w = O.osc(t, t + 3.5, 150, 'sine', e), z = O.osc(t, t + 3.5, 301, 'sine', O.gain(.3, e)); for (const [q, f] of [[w, 1], [z, 2.01]]) { q.frequency.linearRampToValueAtTime(96 * f, t + 1.1); q.frequency.linearRampToValueAtTime(176 * f, t + 2.1); q.frequency.linearRampToValueAtTime(118 * f, t + 3.3); } },
+    still: (t, v, o) => { O.hiss(t, 1.5, 'bandpass', 190, 2.2, v * .8, o, .9); O.hiss(t, 1.4, 'bandpass', 430, 3, v * .22, o, .95); O.hiss(t + 1.8, 1.2, 'bandpass', 1240, 24, v * .5, o, .35); },
+    flaschen: (t, v, o, m) => { for (const [x, a] of [[0, 1], [.31, .7]]) O.I.stein(t + x, .3, (m || 72) + (x ? 7 : 0), v * .3 * a, o); }
+  };
+  function fund(art, v, seite = 0, m = 0, p = 62) { if (!bereit() || !FUND[art] || v < .02) return; const g = O.gain(1, O.gain(.8, O.master)); g.connect(O.gain(art === 'geist' || art === 'wal' || art === 'turm' ? .9 : .3, art === 'geist' || art === 'wal' || art === 'loch' ? O.cave : O.hall)); FUND[art](ctx.currentTime + .03, v, seitlich(seite, g), m, p); }
+  // Die laufende Aufführung klingt aus und macht Platz, ohne die lange Pause, die stop() einlegt
+  const weiter = (fade = 1, pause = .3) => { if (!ctx) return; if (cur) stop(fade); rest = ctx.currentTime + pause; };
+  // Eine Aufführung im Gelände (ort: 1) aus anderer Entfernung hören
+  const raum = (lv, nah = 1, seite = 0) => { if (!cur || !cur.s.lp) return; const t = ctx.currentTime, s = cur.s; s.gain.setTargetAtTime(lv, t, .2); s.lp.frequency.setTargetAtTime(420 + 12000 * nah ** 1.7, t, .2); if (s.seite.pan) s.seite.pan.setTargetAtTime(seite, t, .12); };
 
   // ---------- An und aus ----------
   async function wake() { // nur nach einer Berührung erlaubt; sagt ehrlich, ob es geklappt hat
@@ -190,6 +216,6 @@ const createSound = () => {
   function mute() { on = false; if (!ctx) return; stop(.3); O.master.gain.setTargetAtTime(0, ctx.currentTime, .12); setTimeout(() => { if (!on) ctx.suspend().catch(() => { }); }, 700); }
   // Während eines Konzerts schweigt die Insel, der Tonausgang bleibt offen
   function hush(x) { still = x; if (!ctx) return; if (x) stop(.5); else rest = ctx.currentTime + 2; O.master.gain.setTargetAtTime(x || !on ? 0 : .9, ctx.currentTime, .3); }
-  return { wake, mute, hush, accent, listen, air, now, ton, umher, schritt, silbe, feuer, luft, himmel, laut, knarr, ruder, start: job => on && start({ level: 1, seed: 1, ...job }), stop: () => { if (cur) { stop(.35); rest = ctx.currentTime + 12; } }, sleep: h => { if (ctx && on) (h ? ctx.suspend() : ctx.resume()).catch(() => { }); }, get on() { return on; }, get able() { return !!AC; }, get ctx() { return ctx; } };
+  return { wake, mute, hush, accent, listen, air, now, ton, umher, schritt, silbe, feuer, luft, himmel, laut, knarr, ruder, tau, fund, weiter, raum, donner: (v = .5) => { if (bereit()) thunder(ctx.currentTime + .4 + Math.random(), v); }, start: job => on && start({ level: 1, seed: 1, ...job }), stop: () => { if (cur) { stop(.35); rest = ctx.currentTime + 12; } }, sleep: h => { if (ctx && on) (h ? ctx.suspend() : ctx.resume()).catch(() => { }); }, get on() { return on; }, get able() { return !!AC; }, get ctx() { return ctx; } };
 };
 if (typeof module !== 'undefined') module.exports = { orchestra, createSound };

@@ -117,7 +117,7 @@ vec2 wq=(modelMatrix*vec4(transformed,1.)).xz;float rand=1.-smoothstep(${g4(BREI
   };
 
   // ---------- Das Boot ----------
-  let boot = null, boot2 = null, gegen = [], land = []; const ort = { x: 0, z: 0, v: 0, gier: 0 }, UP = new T.Vector3(0, 1, 0), blick = new T.Vector3(), sq = new T.Vector3();
+  let sicht = [], boot = null, boot2 = null, gegen = [], land = []; const ort = { x: 0, z: 0, v: 0, gier: 0 }, UP = new T.Vector3(0, 1, 0), blick = new T.Vector3(), sq = new T.Vector3();
   const FARBEN = [[0, '#13243f', '#0c1730', '#5f7fb5', .3, .34], [.2, '#1d3152', '#101d3a', '#6f8cc0', .3, .36], [.255, '#c98f9a', '#3f5a86', '#ffb48a', .55, .5], [.3, '#f3b595', '#6f9fc0', '#ffc79a', .85, .56], [.36, '#bfe3e2', '#5fa9c9', '#fff0d0', 1.0, .66], [.62, '#b6e0e4', '#4c9cc4', '#fff4dc', 1.05, .68], [.71, '#f6c793', '#6f9fb8', '#ffc78a', .95, .56], [.765, '#f0936b', '#5a5f92', '#ff9a5e', .72, .48], [.82, '#6b4a78', '#241f4c', '#b57a9a', .36, .4], [.88, '#13243f', '#0c1730', '#5f7fb5', .3, .34], [1, '#13243f', '#0c1730', '#5f7fb5', .3, .34]].map(q => [q[0], C(q[1]), C(q[2]), C(q[3]), q[4], q[5]]);
   const lo = new T.Color(), hi = new T.Color(), sc = new T.Color(), GRAU = C('#4a616b'), DUNKEL = C('#22333c'), DUNST = C('#c9d3d2'), MOND = C('#e9eef5'), SONNE = C('#fff3c4'), TIEF = C('#0e5a66'), KAMM = C('#4fb3ae'), NACHT = C('#1b4a75'), WEISS = new T.Color(1, 1, 1), GISCHT = C('#eef8f5');
   const st = { tod: .3, sturm: 0, dunst: 0, az: 0, hoehe: .5, blitz: 0, nacht: 0, wind: 1, ruhe: 0, see: C('#1d8a90') };
@@ -141,7 +141,7 @@ vec2 wq=(modelMatrix*vec4(transformed,1.)).xz;float rand=1.-smoothstep(${g4(BREI
     ding(art, x, z) { const g = (DINGE[art] || DINGE.boje)(), q = { g, x: ort.x + x, z: ort.z + z, a: 0 }; g.traverse(o => { if (o.isMesh && !o.material.transparent) o.castShadow = true; }); s.add(g); gegen.push(q); return q; },
     schiff(a, farben, x, z, v = 3) { const g = S.frachter(a, farben), q = { g, x: ort.x + x, z: ort.z + z, a: PI, v, schiff: 1 }; g.traverse(o => { if (o.isMesh) o.castShadow = true; }); s.add(g); gegen.push(q); return q; },
     weg(q) { const i = gegen.indexOf(q); if (i >= 0) { gegen.splice(i, 1); s.remove(q.g); } },
-    // kam: Standort und Blickpunkt relativ zum Boot, fern: Blickwinkel
+    // kam: Standort und Blickpunkt relativ zum Boot, fern: Blickwinkel, heb: Bild um diesen Anteil nach oben rücken
     bild(dt, kam) {
       const m = passe(k); uhr += dt; uT.value = uhr; hoch += ((1 + st.sturm * 1.5) * (1 - st.ruhe * .965) - hoch) * Math.min(1, dt * .9); uA.value = hoch; ort.z -= ort.v * dt; ort.x += Math.sin(ort.gier) * -ort.v * dt * .4; meer.position.set(Math.round(ort.x / ZELLE) * ZELLE, 0, Math.round(ort.z / ZELLE) * ZELLE); weite.position.set(meer.position.x, -.12, meer.position.z); himmel(dt); const n = st.nacht;
       // Boot, Beiboot und Kielwasser
@@ -159,7 +159,7 @@ vec2 wq=(modelMatrix*vec4(transformed,1.)).xz;float rand=1.-smoothstep(${g4(BREI
       regen.visible = st.sturm > .25; if (regen.visible) { regen.material.opacity = st.sturm * .5; faelle.forEach((q, i) => { q[1] -= dt * 32; if (q[1] < 0) q[1] += 20; const x = k.position.x + q[0], y = q[1] - 2, z = k.position.z + q[2], j = i * 6; tropfen[j] = x; tropfen[j + 1] = y; tropfen[j + 2] = z; tropfen[j + 3] = x - .35; tropfen[j + 4] = y + .9; tropfen[j + 5] = z - .3; }); regenGeo.attributes.position.needsUpdate = true; if (st.gewitter && Math.random() < dt * .32) { st.blitz = 1; if (st.donner) st.donner(); } }
       // Kamera: schwankt ein wenig mit, taucht aber nie ein
       const [cx, cy, cz, bx, by, bz] = kam.wo, hoehe = boot.position.y * .55; k.position.set(ort.x + cx, 0, ort.z + cz); k.position.y = Math.max(cy + hoehe, welle(k.position.x, k.position.z) + .55); blick.set(ort.x + bx, by + hoehe, ort.z + bz); if (kam.gier || kam.neig) { sq.copy(k.position).sub(blick.set(ort.x, 1.6 + hoehe, ort.z)); sq.applyAxisAngle(UP, kam.gier || 0); const l = sq.length(), a = Math.asin(klemm(sq.y / l, -1, 1)), b = klemm(a + (kam.neig || 0), -.05, 1.2), h = Math.hypot(sq.x, sq.z) || 1; k.position.set(blick.x + sq.x / h * Math.cos(b) * l, blick.y + Math.sin(b) * l, blick.z + sq.z / h * Math.cos(b) * l); k.position.y = Math.max(k.position.y, welle(k.position.x, k.position.z) + .55); sq.set(bx, by + hoehe, bz).sub(tmpv.set(0, 1.6 + hoehe, 0)).applyAxisAngle(UP, kam.gier || 0); blick.add(sq); }
-      const fern = (m.w < m.h ? 58 : m.w < m.h * 1.4 ? 50 : 42) * (kam.fern || 1); if (Math.abs(fern - k.fov) > .01) { k.fov = fern; k.updateProjectionMatrix(); } k.up.set(Math.sin(uhr * .5) * .012 * hoch, 1, 0); k.lookAt(blick); R.render(s, k);
+      const fern = (m.w < m.h ? 58 : m.w < m.h * 1.4 ? 50 : 42) * (kam.fern || 1); const heb = kam.heb || 0; if (Math.abs(fern - k.fov) > .01 || heb !== sicht[0] || m.w !== sicht[1] || m.h !== sicht[2]) { k.fov = fern; sicht = [heb, m.w, m.h]; if (heb) k.setViewOffset(m.w, m.h, 0, m.h * heb, m.w, m.h); else { k.clearViewOffset(); k.updateProjectionMatrix(); } } k.up.set(Math.sin(uhr * .5) * .012 * hoch, 1, 0); k.lookAt(blick); R.render(s, k);
     },
     zeige(x, y, z) { const m = passe(k); sq.set(x, y, z).project(k); return { x: (sq.x + 1) / 2 * m.w, y: (1 - sq.y) / 2 * m.h, ok: sq.z < 1 }; }
   }, tmpv = new T.Vector3();

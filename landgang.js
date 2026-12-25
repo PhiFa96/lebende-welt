@@ -19,13 +19,14 @@ const createLandgang = ({ el, snd, view, calm, face, merke, ende }) => {
     return best || { x: b.x, z: b.z, a: b.a };
   }
   const blickAuf = (x, z, tx, tz) => Math.atan2(x - tx, z - tz);
-  function auf(w, v, pid = 0) {
+  function auf(w, v, pid = 0, o = {}) { // o.boot: Man kommt übers Meer und sitzt schon im Boot
     if (L || !view || !v) return; const p = pid && w.p[pid]; if (p) v = S.vill(w, p.v) || v; const f = { x: 0, y: 30, z: 0, h: 0, yaw: 0, pitch: 0, wank: 0, rede: 0, mund: 0, laune: '', auf: 0, vx: 0, vz: 0, geh: 0 }, von = view.lage; Object.assign(f, von);
-    L = { w, v, f, von, ph: 'flug', t: 0, u: 0, neu: !w.gast, ort: 0, da: null, dinge: null, gelesen: {}, bub: 2, rt: 0, st: 0, lt: 0, wart: 0, ruhe: 0, schwung: 0 }; BODY.classList.add('land'); $('land').hidden = false; view.select(0); view.geh(f); view.frame(w, 0, 0, .5);
+    L = { w, v, f, von, ph: 'flug', t: 0, u: 0, neu: !w.gast && !o.kennt, ort: 0, da: null, dinge: null, gelesen: {}, bub: 2, rt: 0, st: 0, lt: 0, wart: 0, ruhe: 0, schwung: 0 }; BODY.classList.add('land'); $('land').hidden = false; view.select(0); view.geh(f); view.frame(w, 0, 0, .5);
     const a = L.steg = anleger(v), c = Math.cos(a.a), s = Math.sin(a.a); L.kahn = { x: a.x + c * 1.15, z: a.z + s * 1.15, a: blickAuf(a.x + c * 2, a.z + s * 2, a.x, a.z), y: 0 }; L.meer = { x: a.x + c * 15, z: a.z + s * 15 }; L.tags = [...w.v.map(v => ({ v, x: v.x, z: v.z, y: view.boden(v.x, v.z) + 3.1, n: v.n, k: v.k })), { x: L.kahn.x, z: L.kahn.z, y: 1.5, n: 'Dein Boot', boot: 1 }]; $('lo').replaceChildren(...L.tags.map(t => { t.e = el('span', { class: t.boot ? 'boot' : t.k ? 'k1' : '' }, el('b', {}, t.n), el('small')); return t.e; }));
     if (p) { L.ph = 'direkt'; L.pid = p.id; const q = vor(p); L.zielort = { x: q.x, z: q.z, yaw: q.yaw, pitch: -.03 }; stelle(); }
     else { L.zielort = { x: L.meer.x, z: L.meer.z, yaw: L.kahn.a, pitch: -.02, boot: 1 }; setzKahn(0); }
     $('ls').hidden = true; $('la').hidden = true; $('lx').hidden = true; $('lb').hidden = true; $('ll').hidden = true; $('lt').classList.remove('da'); $('lk').hidden = !grob; finger.clear(); taste.clear(); feld.focus({ preventScroll: true }); if (calm) { L.t = 9; }
+    if (o.boot && !p) { L.ph = 'boot'; L.gier = 0; Object.assign(f, { x: L.sitz.x, y: L.sitz.y, z: L.sitz.z, yaw: L.kahn.a, pitch: -.02, auf: 1 }); $('ls').hidden = false; const l = L; if (o.text) setTimeout(() => L === l && l.ph === 'boot' && lies(o.text, o.kopf, 9000), 1100); }
   }
   // Wo steht man vor jemandem? Wer schläft, wird herausgeklopft
   function vor(p) {
@@ -35,8 +36,8 @@ const createLandgang = ({ el, snd, view, calm, face, merke, ende }) => {
   function anDieTuer(p) { const h = view.heim(S.vill(L.w, p.v), p), t = view.tueren.find(t => t.q.x === h.x && t.q.z === h.z); if (!t) return null; const c = Math.sin(t.a), s = Math.cos(t.a); return view.weck(p.id, t.x + c * .32, t.z + s * .32, t.a); }
   function stelle() { const o = L.kahn; view.kahn.position.set(o.x, .02, o.z); view.kahn.rotation.set(.07, o.a, .05); L.gelandet = 1; }
   function setzKahn(u) { const m = L.meer, k = L.kahn, e = u < 1 ? u * (2 - u) : 1, x = m.x + (k.x - m.x) * e, z = m.z + (k.z - m.z) * e, wieg = calm ? 0 : (1 - .7 * e); view.kahn.position.set(x, .03 + Math.sin(L.u * 1.7) * .035 * wieg, z); view.kahn.rotation.set(Math.sin(L.u * 1.3) * .03 * wieg, k.a, Math.sin(L.u * .9) * .05 * wieg); L.sitz = { x: x + Math.sin(k.a) * .42, z: z + Math.cos(k.a) * .42, y: view.kahn.position.y + .74, wank: Math.sin(L.u * .9) * .022 * wieg }; }
-  function zu(sofort) {
-    if (!L || L.ph === 'heim') return; if (rede.an) rede.zu(); const { f, v } = L; lies(null); $('lt').classList.remove('da'); L.ph = 'heim'; L.t = 0; L.von = { x: f.x, y: f.y, z: f.z, yaw: f.yaw, pitch: f.pitch }; const da = ort() || v; view.stell(da.x, da.z, f.yaw, .62, 36); snd.himmel(); if (sofort || calm) schluss();
+  function zu(sofort, karte) {
+    if (!L || L.ph === 'heim') return; if (rede.an) rede.zu(); const { f, v } = L; lies(null); $('lt').classList.remove('da'); L.ph = 'heim'; L.t = 0; L.karte = !!karte; L.von = { x: f.x, y: f.y, z: f.z, yaw: f.yaw, pitch: f.pitch }; const da = ort() || v; view.stell(da.x, da.z, f.yaw, .62, 36); snd.himmel(); if (sofort || calm) schluss();
   }
   function schluss() { const l = L; L = null; view.geh(null); BODY.classList.remove('land'); $('land').hidden = true; view.sing(0); ende(l.w, l); }
   const ort = () => { const f = L.f; let b = null, d = 1e9; for (const v of L.w.v) { const e = Math.hypot(v.x - f.x, v.z - f.z); if (e < d) { d = e; b = v; } } return b; };
@@ -109,7 +110,7 @@ const createLandgang = ({ el, snd, view, calm, face, merke, ende }) => {
     if (!V) dazu(w.wreck.x + Math.cos(w.wreck.a) * 2.4, w.wreck.z + Math.sin(w.wreck.a) * 2.4, 4.4, 'Wrack ansehen', () => lies(`Hier liegt die „${w.sf || 'Zuversicht'}“ seit ${y(w.t) - 1} Jahren. Alle Strandleute stammen von ihr ab. Am Bug steht: „Bitte Abstand halten.“`, 'Das Wrack'));
     if (w.vk && w.vk.mk && !w.vk.war) dazu(w.vk.mk.x, w.vk.mk.z, 3.4, 'Markt ansehen', () => lies(view.fair ? 'Hier tauscht man Honig gegen Kerzen, Heringe gegen Pilze und Gerüchte gegen Gerüchte. Beide Seiten halten sich für gerissen.' : `Die Stände sind leer. Gehandelt wird nur in der Dämmerung, wenn beide Völker gleich müde sind.`, 'Der Dämmerungsmarkt'));
     const P = S.peak(w.seed); if (w.a !== 2 && w.a !== 4) dazu(P.x, P.z, 2.6, 'Umsehen', () => lies('Von hier oben sieht alles klein aus und gut verstanden. Das Gefühl kennst du.', 'Der Gipfel'));
-    dazu(L.kahn.x, L.kahn.z, 2, 'Ablegen', () => zu()); return A;
+    dazu(L.kahn.x, L.kahn.z, 2, 'Ablegen', () => zu(false, true)); return A;
   }
   function bitte(v) { // Das ganze Dorf singt für einen
     const { w } = L, n = S.inV(w, v).length; if (!v.mu) return lies('Es knistert. Mehr ist nicht.', v.n); if (!snd.on) return merke('ton', v); snd.start({ id: v.id, mu: v.mu, ver: Song.cur(v.mu), pop: n, ort: 1, level: .72, seite: 0, bitte: 1 }); lies(view.voice[v.k ? 1 : 0] > .4 ? 'Erst will keiner anfangen. Dann fangen alle gleichzeitig an.' : 'Alle schlafen. Einer singt trotzdem, sehr leise, im Liegen.', `Das Lied von ${v.n}`, 5200);

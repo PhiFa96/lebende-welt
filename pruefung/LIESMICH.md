@@ -50,6 +50,8 @@ node pruefung/stand.js landgang 8502 390 844 777 handy .45
 
 Bilder vom offenen Meer: `node pruefung/stand.js hochsee PORT BREITE HÖHE TEIL`, Teil 0 zeigt das eigene Boot bei Tag, Nacht und Sturm, 1 und 2 die seltsamen Fundstellen, 3 die Inseln der fernen Völker am Horizont, 4 ihre Frachter. `node pruefung/stand.js schiffe PORT` stellt alle Boote nebeneinander.
 
+Die Überfahrt: `node pruefung/stand.js ueberfahrt PORT BREITE HÖHE SEED TEIL`. Teil 0 fotografiert jede Einstellung, 1 fährt in leeres Wasser und zurück, 2 erzwingt Begegnungen (danach `schiff,klavier,…`), 3 verschläft die Reise und fährt wieder heim, 4 zeigt die Stimmkarte für alle acht Tonsysteme, 5 prüft die Ankunft im Boot. Vorgespult wird ohne zu zeichnen, sonst dauert es Minuten. `node pruefung/stand.js ueberfahrt_ton PORT SZENE SEED SEKUNDEN` schneidet den Ton in Echtzeit mit und schreibt auf, um wie viel Cent jede Note gewandert ist; danach mit ffmpeg in WAV wandeln und `pegel.py` darüberlaufen lassen.
+
 Noten und Klang der fernen Völker: `node pruefung/noten_bild.js PORT BREITE SEED` und `node pruefung/ton.js PORT lied VOLK SEED`, danach `python3 pruefung/pegel.py DATEI.wav` für Lautheit und Übersteuerung.
 
 ## Werkzeuge

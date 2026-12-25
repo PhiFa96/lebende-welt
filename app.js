@@ -92,8 +92,8 @@
   }
   // Ein Monat vergeht: in der Heimat, auf See und auf der Insel, die man gerade sieht
   const welten = () => fern() ? { [HEIM]: heim, [ort]: w } : { [HEIM]: heim }, monat = () => { Meer.monat(see, welten()); S.use(w); };
-  function wechsel(id, welt) { // eine andere Insel kommt ins Bild
-    ort = id; w = welt; S.use(w); sel = aim = openF = 0; openS = 0; verS = verF = null; alt = false; lastLog = -1; labSig = ''; query = ''; told.clear(); openL.clear(); snd.stop(); if (view) { view.setWorld(w); view.select(0); view.home(); } $('fresh').hidden = fern(); draw(); $('body').scrollTop = 0;
+  function wechsel(id, welt, singt) { // eine andere Insel kommt ins Bild. singt: Ihr Lied ist schon über dem Wasser zu hören
+    ort = id; w = welt; S.use(w); sel = aim = openF = 0; openS = 0; verS = verF = null; alt = false; lastLog = -1; labSig = ''; query = ''; told.clear(); openL.clear(); if (!singt) snd.stop(); if (view) { view.setWorld(w); view.select(0); view.home(); } $('fresh').hidden = fern(); draw(); $('body').scrollTop = 0;
   }
   async function zuletzt(id) { // dort weitermachen, wo man aufgehört hat
     if (!id || id === HEIM || fern() || !see.k[id] || !see.k[id].s || see.k[id].leer) return; nebel(see.k[id].n, 'Einen Moment, die Insel taucht auf …'); const s = heim.seed, q = await lager.hole(id, s, see.k[id].at).catch(() => null);
@@ -322,7 +322,7 @@
     if (waking || since || weg() || id === ort || Meer.weit(see, ort, id) > karte.WEIT) return; const z = Meer.zelle(see.seed, ...Meer.ort(id));
     if (!name && z.a !== null && !direkt) { hin = { ziel: id }; $('landT').textContent = 'Unter Segel'; $('landX').textContent = 'Wer irgendwo ankommt, braucht einen Namen. Die Leute merken ihn sich und erzählen ihn weiter, mit jeder Generation ein wenig falscher.'; $('landN').value = ''; return open($('dLand')); }
     clearTimeout(filmT); film(0); const q = snd.on && snd.now(); if (q && q.manual) snd.stop(); if (neu) gelesen(); if (fern()) Meer.schlafe(see, ort, w); saveLocal(); karte.zu(); $('caption').hidden = true;
-    const f = weg0 = { von: ort, nach: id, z, dau: Meer.dauer(Meer.weit(see, ort, id)), um: 0, welt: null, da: false, fehl: null, leer: z.a === null, neu: !see.k[id] || !see.k[id].s }; if (!f.leer) holen(id).then(x => { f.welt = x; }, e => { grumble(e); f.fehl = e; });
+    const f = weg0 = { von: ort, nach: id, z, dau: Meer.dauer(Meer.weit(see, ort, id)), um: 0, welt: null, da: false, fehl: null, leer: z.a === null, neu: !see.k[id] || !see.k[id].s, blau: !see.k[id] }; if (!f.leer) holen(id).then(x => { f.welt = x; }, e => { grumble(e); f.fehl = e; });
     if (!direkt && fahrt && fahrt.kann) fahrt.auf(f); else ohneFahrt(f);
   }
   // Rechnet die Reise mit: p Anteil des Wegs, ms Rechenzeit. true: Drüben ist alles bereit
@@ -333,7 +333,7 @@
     weg0 = null; wall = Date.now(); acc = 0; const id0 = see.log.length ? see.log[see.log.length - 1] : null; let erst = false;
     if (f.fehl) { Meer.nachholen(see, f.von, w); wechsel(f.von, w); caption({ x: 'Der Wind hat gedreht, du bist wieder da, wo du losgefahren bist. Versuch es später noch einmal.' }, 9000); }
     else if (f.leer) { Meer.wasser(see, f.nach); if (f.von !== HEIM) Meer.nachholen(see, f.von, w); wechsel(f.von, w); caption({ x: `Du bist zurück auf ${see.k[f.von].n}. Gefunden: ${f.z.n}. ${f.z.t}` }, 12000); }
-    else { erst = Meer.entdecke(see, f.nach, f.welt); wechsel(f.nach, f.welt); }
+    else { erst = Meer.entdecke(see, f.nach, f.welt); wechsel(f.nach, f.welt, !!landen); }
     played = true; touched = Date.now(); saveLocal(); sync(); karte.hier(); if (landen && !f.fehl && !f.leer) landen(erst); else if (!f.leer && !f.fehl) caption({ x: erst ? `Du hast ${w.name} gefunden. ${S.volk(w.a) ? S.volk(w.a).kurz : Voelker[0].kurz}` : f.nach === HEIM ? `Wieder zu Hause. Auf ${w.name} schreibt man das Jahr ${S.year(w.t)}.` : `Wieder auf ${w.name}. Hier schreibt man das Jahr ${S.year(w.t)}.` }, 12000); return see.log[see.log.length - 1] !== id0;
   }
   function ohneFahrt(f) { nebel(f.leer ? f.z.n : see.k[f.nach] ? see.k[f.nach].n : 'Unbekanntes Wasser', f.leer ? f.z.t : `Du verschläfst die Überfahrt. ${f.dau} Monate vergehen.`); let n = 0; const t0 = Date.now(), los = () => { if (weg0 !== f) return; const da = unterwegs(f, Math.min(1, ++n / 12), 30); if (da && Date.now() - t0 > (f.leer ? 2600 : 1300)) { ankunft(f); nebel(); } else setTimeout(los, 24); }; setTimeout(los, 60); }
@@ -385,11 +385,12 @@
 
   try { view = createView($('c'), calm); view.onFund = t => { if (weg()) return; const f = t.fl && S.flasche(w, t.fl), v = S.vill(w, t.v); if (f) return flascheAuf(f.id); caption({ x: t.fl ? 'Eine leere Flasche. Was darin war, singt niemand mehr.' : `${cap(S.obj(t, 'n', false))}. Angespült im Jahr ${t.y}${v ? ' bei ' + v.n : ''}.` }, 6000); }; view.onPick = id => { if (weg()) return; id ? choose(id, false) : (sel && setTab('chronik')); }; }
   catch (e) { view = null; console.error(e); $('labels').textContent = ''; $('bubble').hidden = false; $('bubble').textContent = 'Dieses Gerät kann die 3D-Insel nicht zeichnen. Chronik, Legenden und Schicksal funktionieren trotzdem.'; }
+  fahrt = view ? createFahrt({ el, snd, view, calm, unterwegs, ankunft, nebel, stand: () => ({ m: see, w, v: aimed() }), landen: (v, erst) => { aim = v.id; view.schnitt(.33); land.auf(w, v, 0, { boot: 1, kennt: !!heim.gast, ...(erst ? { kopf: w.name, text: S.volk(w.a) ? S.volk(w.a).kurz : Voelker[0].kurz } : {}) }); } }) : { kann: false, an: false };
   konzert = createKonzert({ el, snd, view, calm, ende: k => { wall = Date.now(); if (view && k.w !== w) view.setWorld(w); if (!want) snd.mute(); ton(); draw(); saveLocal(); sync(); } });
-  land = view ? createLandgang({ el, snd, view, calm, face, merke, ende: (k, l) => { wall = Date.now(); name1 = ''; labSig = ''; draw(); saveLocal(); sync(); if (l.geredet) caption({ x: l.geredet === 1 ? 'Du bist wieder oben. Unten redet man schon darüber.' : 'Du bist wieder oben. Unten vergleicht man gerade, was du wen gefragt hast.' }, 6000); } }) : { an: false }; if (!view) $('landen').hidden = true;
+  land = view ? createLandgang({ el, snd, view, calm, face, merke, ende: (k, l) => { wall = Date.now(); name1 = ''; if (l.karte) setTimeout(zurKarte, 0); labSig = ''; draw(); saveLocal(); sync(); if (l.geredet && !l.karte) caption({ x: l.geredet === 1 ? 'Du bist wieder oben. Unten redet man schon darüber.' : 'Du bist wieder oben. Unten vergleicht man gerade, was du wen gefragt hast.' }, 6000); } }) : { an: false }; if (!view) $('landen').hidden = true;
   const own = readLocal(), soon = wait(7000); if (own) { localOk = true; show(own); since = own.at; } else genesis(''); const dort = own ? zuletzt(own.ort) : null;
   savedLine(); if (window.claude) caption({ x: 'Einen Moment, das Schicksal sucht deine Insel …' }, 7000); requestAnimationFrame(loop);
   const online = connect(); Promise.race([online, soon]).then(() => dort).then(() => own ? back(soon) : meet(soon)).then(() => { if (own && want === null && !$('hello').open && !$('dTwo').open) { $('helloT').textContent = 'Neu auf der Insel'; $('helloB').replaceChildren(...news()); greet('weiterleben lassen'); } if (own && neu && !$('dTwo').open) { if ($('hello').open) $('helloB').append(...neues()); else caption({ x: 'Neu: ' + LANDGANG }, 14000); gelesen(); } }).then(() => online).then(() => { if (!tried) sync(); });
   ton(); if (document.fonts) document.fonts.ready.then(() => { if (tab === 'lieder') draw(); });
-  window.insel = { get w() { return w; }, get heim() { return heim; }, get see() { return see; }, get ort() { return ort; }, get lager() { return lager; }, wechsel, segeln, get weg0() { return weg0; }, get karte() { return karte; }, get view() { return view; }, get snd() { return snd; }, get konzert() { return konzert; }, get land() { return land; } };
+  window.insel = { get w() { return w; }, get heim() { return heim; }, get see() { return see; }, get ort() { return ort; }, get lager() { return lager; }, wechsel, segeln, get weg0() { return weg0; }, get karte() { return karte; }, get view() { return view; }, get snd() { return snd; }, get konzert() { return konzert; }, get land() { return land; }, get fahrt() { return fahrt; } };
 }

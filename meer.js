@@ -94,7 +94,7 @@ const Meer = ((S, Song, V) => {
     }
     return erst;
   }
-  function wasser(m, id) { const z = zelle(m.seed, ...ort(id)); m.n++; if (z.a !== null) return null; if (!m.k[id]) { m.k[id] = { s: 1, leer: 1, t0: m.t }; kunde(m, 2, `Du hast nachgesehen, was im ${wo(m, HEIM, id)} liegt: ${z.n}. ${z.t}`, HEIM, id, 'fund'); } return z; }
+  function wasser(m, id, nebenbei) { const z = zelle(m.seed, ...ort(id)); if (z.a !== null) return null; if (!nebenbei) m.n++; if (!m.k[id]) { m.k[id] = { s: 1, leer: 1, t0: m.t }; kunde(m, 2, nebenbei ? `Unterwegs bist du an etwas vorbeigekommen, im ${wo(m, HEIM, id)}: ${z.n}. ${z.t}` : `Du hast nachgesehen, was im ${wo(m, HEIM, id)} liegt: ${z.n}. ${z.t}`, HEIM, id, 'fund'); } return z; }
   // Mehr als ein Dutzend Handelspartner hält niemand durch: Die ältesten Bekanntschaften schlafen ein
   function ausmisten(m) { const a = Object.keys(m.k).filter(id => id !== HEIM && m.k[id].s && !m.k[id].leer && Object.values(m.w).some(r => r.a === id || r.b === id)).sort((p, q) => m.k[p].tv - m.k[q].tv); while (a.length > 12) { const id = a.shift(); for (const j in m.w) if (m.w[j].a === id || m.w[j].b === id) delete m.w[j]; delete m.k[id].x; m.s = m.s.filter(s => s.a !== id && s.b !== id); } }
 
@@ -115,6 +115,7 @@ const Meer = ((S, Song, V) => {
   }
 
   // ---------- Schiffe ----------
+  const FRACHT = { erste: 'mit Neugier', ware: 'mit Waren', lied: 'mit einem Lied', flasche: 'mit einer Melodie aus der Flasche', sage: 'mit einer Geschichte', leute: 'mit Leuten, die bleiben wollen', brauch: 'mit guten Sitten', husten: 'mit einem Husten, den noch niemand bemerkt hat', zoff: 'mit schlechter Laune', kunde: 'mit Neuigkeiten', gerede: 'mit Gerüchten', schlacht: 'mit Rüben, zum Werfen', sorry: 'mit einer Entschuldigung' };
   const eigen = a => a > 5 ? `Die ${V[a].volk}n` : a > 1 ? 'Die ' + V[a].volk : 'Sie', ding = o => { const [, a, r] = /^(?:([a-zäöüß]+e) )?(.*)$/.exec(o.n); return { m: 'einen', f: 'eine', n: 'ein' }[o.g] + ' ' + (a ? a + { m: 'n', f: '', n: 's' }[o.g] + ' ' : '') + r; };
   function auslaufen(m, a, b, c, n, extra = 0) { const s = { i: m.nid++, a, b, t0: m.t, t1: m.t + dauer(weit(m, a, b)) + extra, n: n || schiffsname(m, m.k[a].a), c }; m.s.push(s); const wart = m.s.filter(q => q.b === b && q.t1 < m.t - 12); if (wart.length > 9) { const alt = wart.find(q => ['ware', 'zoff', 'kunde', 'brauch'].includes(q.c.k)) || wart[0]; m.s.splice(m.s.indexOf(alt), 1); } return s; }
   function fahre(m, a, b, welt) {
@@ -223,6 +224,6 @@ const Meer = ((S, Song, V) => {
   const lage = r => !r || !r.n ? null : r.st === 'krieg' ? { t: 'Krieg', x: 'Es ist noch niemand zu Schaden gekommen, aber alle sind sehr beleidigt.' } : r.st === 'stille' ? { t: 'Funkstille', x: 'Man redet nicht mehr miteinander, das aber laut.' } : r.st === 'bund' ? { t: 'Bündnis', x: 'Man leiht sich Boote und bringt sie sogar zurück.' } : r.f > 35 ? { t: 'Gute Nachbarn', x: 'Man winkt, bevor man das Schiff erkennt.' } : r.f > -8 ? { t: 'Handel', x: 'Man tauscht Dinge, die beide nicht brauchen.' } : { t: 'Gespannt', x: 'Man zählt nach dem Besuch die Löffel.' };
   const zuSehen = (m, id) => [...(m.h[id] || []).filter(q => m.t - q.t < 2).map(q => ({ ...q, da: 1 })), ...m.s.filter(s => s.b === id && s.t1 > m.t - 1 && s.t1 - m.t <= 1 && s.n && s.c.k !== 'schlacht').map(s => ({ i: s.i, n: s.n, a: m.k[s.a].a, von: s.a, t: s.t1, da: 0 }))]; // was man vom Strand aus sieht
   const gut = m => !!m && m.ver === 1 && m.k && m.k[HEIM] && Array.isArray(m.s) && Array.isArray(m.log) && m.w && m.h;
-  return { Z, HEIM, ZEICHEN, zelle, ort, weit, dauer, nachbarn, wo, neu, hoeren, geburt, nachholen, entdecke, wasser, schlafe, auszug, route, oeffne, monat, anlegen, lande, auslaufen, fahre, lage, zuSehen, kunde, ding, gut };
+  return { Z, HEIM, ZEICHEN, FRACHT, zelle, ort, weit, dauer, nachbarn, wo, neu, hoeren, geburt, nachholen, entdecke, wasser, schlafe, auszug, route, oeffne, monat, anlegen, lande, auslaufen, fahre, lage, zuSehen, kunde, ding, gut };
 })(typeof Sim !== 'undefined' ? Sim : require('./sim.js'), typeof Song !== 'undefined' ? Song : require('./song.js'), typeof Voelker !== 'undefined' ? Voelker : require('./voelker.js'));
 if (typeof module !== 'undefined') module.exports = Meer;
